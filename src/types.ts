@@ -193,6 +193,10 @@ export interface BookingItem {
   createdAt: string;
   eventId?: string;
   barcode?: string;
+  submissionId?: string;
+  clientCode?: string;
+  source?: string;
+  schemaVersion?: number;
 }
 
 export interface OfferItem {

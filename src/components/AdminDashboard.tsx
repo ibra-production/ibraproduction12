@@ -116,16 +116,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose }) => {
 
   const [adminNotes, setAdminNotes] = useState<string>(() =>
     localStorage.getItem('ibra_admin_notes') ||
-    'Ù�Ø§Ø¦Ù�Ø© Ø§Ù�Ù�Ù�Ø§Ù� Ø§Ù�Ù�Ù�Ù�Ù�Ø©:\n1. ØªØ£Ù�Ù�Ø¯ Ù�Ù�Ø§Ø¹Ù�Ø¯ Ø¹Ø·Ù�Ø© Ù�Ù�Ø§Ù�Ø© Ø§Ù�Ø£Ø³Ø¨Ù�Ø¹\n2. ØªØ³Ù�Ù�Ù� Ø£Ù�Ø¨Ù�Ù�Ø§Øª Ø§Ù�ØµÙ�Ø± Ù�Ù�Ø¹Ø±Ø³Ø§Ù�\n3. Ø´Ø­Ù� Ø¨Ø·Ø§Ø±Ù�Ø§Øª Ù�Ø§Ù�Ù�Ø±Ø§Øª 4K'
+    'قائمة المهام اليومية:\n1. تأكيد مواعيد عطلة نهاية الأسبوع\n2. تسليم ألبومات الصور للعرسان\n3. شحن بطاريات كاميرات 4K'
   );
 
   const handleEnablePushNotifications = async () => {
     const token = await enablePushNotifications();
 
     if (token) {
-      alert("â�� ØªÙ� ØªÙØ¹Ù�Ù� Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ibra Production Ø¨Ù�Ø¬Ø§Ø­.");
+      alert("✅ تم تفعيل إشعارات Ibra Production بنجاح.");
     } else {
-      alert("â� ï¸ Ù�Ù� Ù�ØªÙ� ØªÙØ¹Ù�Ù� Ø§Ù�Ø¥Ø´Ø¹Ø§Ø±Ø§Øª. ØªØ£Ù�Ø¯ Ù�Ù� Ø§Ù�Ø³Ù�Ø§Ø­ Ø¨Ø§Ù�Ø¥Ø´Ø¹Ø§Ø±Ø§Øª ÙÙ� Ø§Ù�Ù�ØªØµÙØ­.");
+      alert("⚠️ لم يتم تفعيل الإشعارات. تأكد من السماح بالإشعارات في المتصفح.");
     }
   };
 
@@ -165,7 +165,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
   const [calendarView, setCalendarView] = useState<'month' | 'list'>('month');
   const [scanCode, setScanCode] = useState('');
   const [scanLogs, setScanLogs] = useState<any[]>([]);
-  const [scanMessage, setScanMessage] = useState('Ø¬Ø§Ù�Ø² Ù�Ù�Ù�Ø³Ø­');
+  const [scanMessage, setScanMessage] = useState('جاهز للمسح');
   const safeBookings = Array.isArray(bookings) ? bookings.filter(b => b && typeof b === 'object') : [];
   const [scanResult, setScanResult] = useState<any | null>(null);
 
@@ -190,7 +190,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
     setScanCode('');
     const normalized = code.toUpperCase();
     let scanType = 'unknown';
-    let result = 'Ù�Ù� Ù�ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¹ Ø§Ù�Ù�Ù�Ø¯';
+    let result = 'لم يتم التعرف على نوع الكود';
     let match: any = null;
     let targetTab = '';
 
@@ -200,48 +200,48 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       scanType = 'booking';
       const key = suffix('BOOK-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `ØªÙ� Ø§Ù�Ø¹Ø«Ù�Ø± Ø¹Ù�Ù� Ø§Ù�Ø­Ø¬Ø²: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'Ø§Ù�Ù�Ù�Ø¯ Ù�Ø§ Ù�Ø·Ø§Ø¨Ù� Ø­Ø¬Ø²Ø§Ù� Ù�Ù�Ø¬Ù�Ø¯Ø§Ù�';
+      result = match ? `تم العثور على الحجز: ${match.groomName || 'عميل'}` : 'الكود لا يطابق حجزاً موجوداً';
       targetTab = 'bookings';
     } else if (normalized.startsWith('CLIENT-')) {
       scanType = 'client';
       const key = suffix('CLIENT-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `ØªÙ� Ø§Ù�Ø¹Ø«Ù�Ø± Ø¹Ù�Ù� Ø¨Ù�Ø§Ø¨Ø© Ø§Ù�Ø¹Ù�Ù�Ù�: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'Ø§Ù�Ù�Ù�Ø¯ Ù�Ø§ Ù�Ø·Ø§Ø¨Ù� Ø­Ø¬Ø²Ø§Ù� Ù�Ù�Ø¬Ù�Ø¯Ø§Ù�';
+      result = match ? `تم العثور على بوابة العميل: ${match.groomName || 'عميل'}` : 'الكود لا يطابق حجزاً موجوداً';
       targetTab = 'workflow';
     } else if (normalized.startsWith('USB-')) {
       scanType = 'usb';
       const key = suffix('USB-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `USB Ù�Ø±ØªØ¨Ø· Ø¨Ø§Ù�Ø­Ø¬Ø²: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¯ USB';
+      result = match ? `USB مرتبط بالحجز: ${match.groomName || 'عميل'}` : 'تم التعرف على كود USB';
       targetTab = match ? 'workflow' : 'scan';
     } else if (normalized.startsWith('TEAM-')) {
       scanType = 'team';
-      result = 'ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¯ Ø¹Ø¶Ù� Ø§Ù�ÙØ±Ù�Ù�';
+      result = 'تم التعرف على كود عضو الفريق';
       targetTab = 'team';
     } else if (normalized.startsWith('PAY-')) {
       scanType = 'payment';
       const key = suffix('PAY-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `ÙØªØ­ Ø§Ù�Ø¯ÙØ¹Ø§Øª: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¯ Ø§Ù�Ø¯ÙØ¹';
+      result = match ? `فتح الدفعات: ${match.groomName || 'عميل'}` : 'تم التعرف على كود الدفع';
       targetTab = 'workflow';
     } else if (normalized.startsWith('DELIVERY-')) {
       scanType = 'delivery';
       const key = suffix('DELIVERY-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `Ù�Ù�Ù Ø§Ù�ØªØ³Ù�Ù�Ù�: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¯ Ø§Ù�ØªØ³Ù�Ù�Ù�';
+      result = match ? `ملف التسليم: ${match.groomName || 'عميل'}` : 'تم التعرف على كود التسليم';
       targetTab = 'workflow';
     } else if (normalized.startsWith('ALBUM-')) {
       scanType = 'album';
       const key = suffix('ALBUM-');
       match = safeBookings.find((b: any) => String(b.id).toLowerCase() === key || String(b.id).toLowerCase().endsWith(key));
-      result = match ? `Ø£Ù�Ø¨Ù�Ù� Ø§Ù�Ø¹Ù�Ù�Ù�: ${match.groomName || 'Ø¹Ù�Ù�Ù�'}` : 'ØªÙ� Ø§Ù�ØªØ¹Ø±Ù Ø¹Ù�Ù� Ù�Ù�Ø¯ Ø§Ù�Ø£Ù�Ø¨Ù�Ù�';
+      result = match ? `ألبوم العميل: ${match.groomName || 'عميل'}` : 'تم التعرف على كود الألبوم';
       targetTab = 'workflow';
     } else {
       const direct = safeBookings.find((b: any) => String(b.id).toLowerCase() === code.toLowerCase());
       if (direct) {
         scanType = 'booking';
         match = direct;
-        result = `ØªÙ� Ø§Ù�Ø¹Ø«Ù�Ø± Ø¹Ù�Ù� Ø§Ù�Ø­Ø¬Ø²: ${direct.groomName || 'Ø¹Ù�Ù�Ù�'}`;
+        result = `تم العثور على الحجز: ${direct.groomName || 'عميل'}`;
         targetTab = 'bookings';
       }
     }
@@ -269,7 +269,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       });
     } catch (error) {
       console.error('Scan log error:', error);
-      setScanMessage('ØªÙ�Øª Ø§Ù�Ù�Ø±Ø§Ø¡Ø© Ù�Ù�Ù� ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù�Ø³Ø¬Ù�');
+      setScanMessage('تمت القراءة ولكن تعذر حفظ السجل');
     }
 
     if (match && targetTab === 'workflow') {
@@ -312,12 +312,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
         .slice(0, 50);
       if (initialized && 'Notification' in window && Notification.permission === 'granted') {
         items.filter((item:any) => !knownIds.has(item.id)).forEach((item:any) => {
-          new Notification('Ibra Production â�� Ø¥Ø´Ø¹Ø§Ø± Ø¬Ø¯Ù�Ø¯', {
+          new Notification('Ibra Production — إشعار جديد', {
             body: item.type === 'status_change'
-              ? `ØªØºÙ�Ù�Ø± Ø­Ø§Ù�Ø© Ø§Ù�Ø­Ø¬Ø²: ${item.groomName || 'Ø¹Ù�Ù�Ù�'} â�� ${item.toStatus || ''}`
+              ? `تغيير حالة الحجز: ${item.groomName || 'عميل'} → ${item.toStatus || ''}`
               : item.type === 'whatsapp_manual'
-                ? `ØªÙ� ØªØ¬Ù�Ù�Ø² Ø±Ø³Ø§Ù�Ø© WhatsApp Ù�Ù� ${item.groomName || 'Ø§Ù�Ø¹Ù�Ù�Ù�'}`
-                : 'ØªÙ� Ø¥Ù�Ø´Ø§Ø¡ Ø¹Ù�Ù�Ù�Ø© Ø£ØªÙ�ØªØ© Ø¬Ø¯Ù�Ø¯Ø©.',
+                ? `تم تجهيز رسالة WhatsApp لـ ${item.groomName || 'العميل'}`
+                : 'تم إنشاء عملية أتمتة جديدة.',
             icon: '/logo.jpg'
           });
         });
@@ -333,13 +333,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
   const openWhatsAppAutomation = async (booking: any, action: 'confirmation' | 'reminder' | 'payment') => {
     const rawPhone = String(booking?.phone || '').replace(/\D/g, '');
-    if (!rawPhone) return alert('Ø±Ù�Ù� Ù�Ø§ØªÙ Ø§Ù�Ø¹Ù�Ù�Ù� ØºÙ�Ø± Ù�Ù�Ø¬Ù�Ø¯.');
+    if (!rawPhone) return alert('رقم هاتف العميل غير موجود.');
     const phone = rawPhone.startsWith('213') ? rawPhone : rawPhone.startsWith('0') ? '213' + rawPhone.slice(1) : rawPhone;
-    const dateText = getBookingDates(booking).join(' â�¢ ') || booking.eventDate || 'â��';
+    const dateText = getBookingDates(booking).join(' • ') || booking.eventDate || '—';
     const messages = {
-      confirmation: `Ù�Ø±Ø­Ø¨Ø§Ù� ${booking.groomName || ''}Ø� Ù�Ø¹Ù�Ù� Ibra Production. ØªÙ� ØªØ£Ù�Ù�Ø¯ Ø­Ø¬Ø²Ù�Ù� Ø±Ù�Ù� #${String(booking.id).slice(-6)}. Ø§Ù�ØªØ§Ø±Ù�Ø®: ${dateText}. Ø§Ù�Ù�Ù�Øª: ${booking.eventTime || 'â��'}. Ø§Ù�Ù�Ù�Ø§Ù�: ${booking.venue || 'â��'}. Ø´Ù�Ø±Ø§Ù� Ù�Ø«Ù�ØªÙ�Ù� Ø¨Ù�Ø§.`,
-      reminder: `Ù�Ø±Ø­Ø¨Ø§Ù� ${booking.groomName || ''}Ø� ØªØ°Ù�Ù�Ø± Ù�Ù� Ibra Production Ø¨Ø®ØµÙ�Øµ Ù�Ù�Ø§Ø³Ø¨ØªÙ�Ù� Ø¨ØªØ§Ø±Ù�Ø® ${dateText} Ø¹Ù�Ù� Ø§Ù�Ø³Ø§Ø¹Ø© ${booking.eventTime || 'â��'} ÙÙ� ${booking.venue || 'â��'}.`,
-      payment: `Ù�Ø±Ø­Ø¨Ø§Ù� ${booking.groomName || ''}Ø� Ù�Ø°Ø§ ØªØ°Ù�Ù�Ø± Ù�Ù� Ibra Production Ø¨Ø®ØµÙ�Øµ Ø§Ù�Ø¯ÙØ¹Ø© Ø§Ù�Ù�Ø³ØªØ­Ù�Ø© Ù�Ø­Ø¬Ø²Ù�Ù� #${String(booking.id).slice(-6)}. Ù�Ø±Ø¬Ù� Ø§Ù�ØªÙ�Ø§ØµÙ� Ù�Ø¹Ù�Ø§ Ù�ØªØ£Ù�Ù�Ø¯ Ø§Ù�Ø¯ÙØ¹.`
+      confirmation: `مرحباً ${booking.groomName || ''}، معكم Ibra Production. تم تأكيد حجزكم رقم #${String(booking.id).slice(-6)}. التاريخ: ${dateText}. الوقت: ${booking.eventTime || '—'}. المكان: ${booking.venue || '—'}. شكراً لثقتكم بنا.`,
+      reminder: `مرحباً ${booking.groomName || ''}، تذكير من Ibra Production بخصوص مناسبتكم بتاريخ ${dateText} على الساعة ${booking.eventTime || '—'} في ${booking.venue || '—'}.`,
+      payment: `مرحباً ${booking.groomName || ''}، هذا تذكير من Ibra Production بخصوص الدفعة المستحقة لحجزكم #${String(booking.id).slice(-6)}. يرجى التواصل معنا لتأكيد الدفع.`
     };
     const message = messages[action];
     try {
@@ -447,7 +447,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       }) : current);
     } catch (error) {
       console.error('Service image upload error:', error);
-      alert(error instanceof Error ? error.message : 'ØªØ¹Ø°Ø± Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø©.');
+      alert(error instanceof Error ? error.message : 'تعذر رفع صورة الخدمة.');
     } finally {
       setServiceUploading(false);
     }
@@ -458,7 +458,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       setPackageUploading(true);
       const result = await uploadImageToIbraR2(file, 'packages', 15);
       setPackageModal((m: any) => m ? ({ ...m, image: result.url, imagePath: result.key, imageName: result.name }) : m);
-    } catch (e) { alert(e instanceof Error ? e.message : 'ÙØ´Ù� Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø¨Ø§Ù�Ø©.'); }
+    } catch (e) { alert(e instanceof Error ? e.message : 'فشل رفع صورة الباقة.'); }
     finally { setPackageUploading(false); }
   };
 
@@ -467,7 +467,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       setTestimonialUploading(true);
       const result = await uploadImageToIbraR2(file, 'testimonials', 15);
       setTestimonialModal((m: any) => m ? ({ ...m, image: result.url, imagePath: result.key, imageName: result.name }) : m);
-    } catch (e) { alert(e instanceof Error ? e.message : 'ÙØ´Ù� Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ù�Ù�Ù�.'); }
+    } catch (e) { alert(e instanceof Error ? e.message : 'فشل رفع صورة العميل.'); }
     finally { setTestimonialUploading(false); }
   };
 
@@ -476,7 +476,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       setOfferUploading(true);
       const result = await uploadImageToIbraR2(file, 'offers', 15);
       setOfferModal((m: any) => m ? ({ ...m, image: result.url, imagePath: result.key, imageName: result.name }) : m);
-    } catch (e) { alert(e instanceof Error ? e.message : 'ÙØ´Ù� Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ø±Ø¶.'); }
+    } catch (e) { alert(e instanceof Error ? e.message : 'فشل رفع صورة العرض.'); }
     finally { setOfferUploading(false); }
   };
 
@@ -543,7 +543,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       const objectUrl = URL.createObjectURL(blob);
       setIdCardPreview({ url: objectUrl, name: ref.name, type: blob.type || ref.mime || 'application/octet-stream', bookingId: booking.id });
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'ØªØ¹Ø°Ø± Ù�Ø¹Ø§Ù�Ù�Ø© Ø¨Ø·Ø§Ù�Ø© Ø§Ù�ØªØ¹Ø±Ù�Ù.');
+      alert(error instanceof Error ? error.message : 'تعذر معاينة بطاقة التعريف.');
     } finally {
       setIdCardLoading(false);
     }
@@ -607,10 +607,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
     if (newStatus === 'confirmed') {
       const smsText =
-        `[IBRA PRODUCTION] Ù�Ø±Ø­Ø¨Ø§Ù� Ø¨Ø§Ù�Ø¹Ø±Ù�Ø³ ${booking.groomName || ''} Ù�Ø§Ù�Ø¹Ø±Ù�Ø³ ${booking.brideName || ''}! ` +
-        `ØªÙ� ØªØ£Ù�Ù�Ø¯ Ø­Ø¬Ø²Ù�Ù� Ø±Ù�Ù� (#${String(booking.id).slice(-4)}) ` +
-        `Ù�Ù�Ù�Ø§Ø³Ø¨Ø© ${booking.eventType || ''} Ø¨ØªØ§Ø±Ù�Ø® ${booking.eventDate || ''}. ` +
-        `Ù�Ù�Ø§Ø³ØªÙØ³Ø§Ø±: ${settings.phone}`;
+        `[IBRA PRODUCTION] مرحباً بالعريس ${booking.groomName || ''} والعروس ${booking.brideName || ''}! ` +
+        `تم تأكيد حجزكم رقم (#${String(booking.id).slice(-4)}) ` +
+        `لمناسبة ${booking.eventType || ''} بتاريخ ${booking.eventDate || ''}. ` +
+        `للاستفسار: ${settings.phone}`;
 
       setSmsModalData({
         booking,
@@ -655,9 +655,9 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       const success = restoreData(content);
 
       if (success) {
-        alert('ØªÙ� Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù�Ø¨Ù�Ø§Ù�Ø§Øª Ù�Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù�Ù�Ù�Ù�Ø¹ Ø¨Ù�Ø¬Ø§Ø­!');
+        alert('تم استعادة البيانات وإعدادات الموقع بنجاح!');
       } else {
-        alert('Ø®Ø·Ø£ ÙÙ� Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù�Ù�Ù�Ù.');
+        alert('خطأ في استعادة الملف.');
       }
     };
 
@@ -729,7 +729,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
           {[
             {
               id: 'dash',
-              label: 'Ù�Ù�Ø­Ø© Ø§Ù�Ù�Ù�Ø§Ø¯Ø© Ø§Ù�Ø¹Ø§Ù�Ø©',
+              label: 'لوحة القيادة العامة',
               icon: <LayoutDashboard className="w-4 h-4" />
             },
             {
@@ -739,72 +739,72 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             },
             {
               id: 'bookings',
-              label: `Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª Ù�Ø§Ù�Ø·Ù�Ø¨Ø§Øª (${newBookingsCount} Ø¬Ø¯Ù�Ø¯Ø©)`,
+              label: `الحجوزات والطلبات (${newBookingsCount} جديدة)`,
               icon: <Calendar className="w-4 h-4" />
             },
             {
               id: 'analytics',
-              label: 'Ø§Ù�Ø¥Ø­ØµØ§Ø¦Ù�Ø§Øª Ù�Ø§Ù�Ø£Ø±Ø¨Ø§Ø­',
+              label: 'الإحصائيات والأرباح',
               icon: <BarChart3 className="w-4 h-4" />
             },
             {
               id: 'calendar',
-              label: 'ØªÙ�Ù�Ù�Ù� Ø§Ù�Ù�Ù�Ø§Ø¹Ù�Ø¯',
+              label: 'تقويم المواعيد',
               icon: <CalendarDays className="w-4 h-4" />
             },
             {
               id: 'services',
-              label: 'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø§Øª',
+              label: 'إدارة الخدمات',
               icon: <Camera className="w-4 h-4" />
             },
             {
               id: 'packages',
-              label: 'Ø§Ù�Ø¨Ø§Ù�Ø§Øª Ù�Ø§Ù�Ø£Ø³Ø¹Ø§Ø±',
+              label: 'الباقات والأسعار',
               icon: <Package className="w-4 h-4" />
             },
             {
               id: 'portfolio',
-              label: 'Ù�Ø¹Ø±Ø¶ Ø§Ù�Ø£Ø¹Ù�Ø§Ù�',
+              label: 'معرض الأعمال',
               icon: <ImageIcon className="w-4 h-4" />
             },
             {
               id: 'videos',
-              label: 'Ø§Ù�ÙÙ�Ø¯Ù�Ù�Ù�Ø§Øª',
+              label: 'الفيديوهات',
               icon: <Video className="w-4 h-4" />
             },
             {
               id: 'messages',
-              label: `Ø±Ø³Ø§Ø¦Ù� Ø§Ù�ØªÙ�Ø§ØµÙ� (${unreadMessagesCount})`,
+              label: `رسائل التواصل (${unreadMessagesCount})`,
               icon: <Mail className="w-4 h-4" />
             },
             {
               id: 'testimonials',
-              label: 'Ø¢Ø±Ø§Ø¡ Ø§Ù�Ø¹Ù�Ù�Ø§Ø¡',
+              label: 'آراء العملاء',
               icon: <MessageSquare className="w-4 h-4" />
             },
             {
               id: 'offers',
-              label: 'Ø§Ù�Ø¹Ø±Ù�Ø¶ Ø§Ù�Ø®Ø§ØµØ©',
+              label: 'العروض الخاصة',
               icon: <Tag className="w-4 h-4" />
             },
             {
               id: 'idcards',
-              label: 'Ø¨Ø·Ø§Ù�Ø§Øª Ø§Ù�ØªØ¹Ø±Ù�Ù',
+              label: 'بطاقات التعريف',
               icon: <FileText className="w-4 h-4" />
             },
             {
               id: 'team',
-              label: 'Ø¥Ø¯Ø§Ø±Ø© ÙØ±Ù�Ù� Ø§Ù�Ø¹Ù�Ù�',
+              label: 'إدارة فريق العمل',
               icon: <Users className="w-4 h-4" />
             },
             {
               id: 'workflow',
-              label: 'Ø³Ù�Ø± Ø¹Ù�Ù� Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª',
+              label: 'سير عمل الحجوزات',
               icon: <CheckSquare className="w-4 h-4" />
             },
             {
               id: 'notifications',
-              label: `Ø§Ù�Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ù�Ø§Ù�Ø£ØªÙ�ØªØ© (${automationNotifications.length})`,
+              label: `الإشعارات والأتمتة (${automationNotifications.length})`,
               icon: <Send className="w-4 h-4" />
             },
             {
@@ -819,17 +819,17 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             },
             {
               id: 'pro',
-              label: 'Ù�Ø±Ù�Ø² 50 Ù�Ù�Ø²Ø© Ø§Ø­ØªØ±Ø§ÙÙ�Ø©',
+              label: 'مركز 50 ميزة احترافية',
               icon: <BarChart3 className="w-4 h-4" />
             },
             {
               id: 'settings',
-              label: 'Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù�Ù�Ù�Ù�Ø¹',
+              label: 'إعدادات الموقع',
               icon: <Settings className="w-4 h-4" />
             },
             {
               id: 'logs',
-              label: 'Ø³Ø¬Ù� Ø§Ù�Ø¹Ù�Ù�Ù�Ø§Øª',
+              label: 'سجل العمليات',
               icon: <History className="w-4 h-4" />
             }
           ].map(tab => (
@@ -857,24 +857,24 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-amber-500"
             >
               <option value="siteMedia">وسائط الموقع (Site Media)</option>
-              <option value="dash">Ù�Ù�Ø­Ø© Ø§Ù�Ù�Ù�Ø§Ø¯Ø© Ø§Ù�Ø¹Ø§Ù�Ø©</option>
-              <option value="bookings">Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª Ù�Ø§Ù�Ø·Ù�Ø¨Ø§Øª</option>
-              <option value="analytics">Ø§Ù�Ø¥Ø­ØµØ§Ø¦Ù�Ø§Øª Ù�Ø§Ù�Ø£Ø±Ø¨Ø§Ø­</option>
-              <option value="calendar">ØªÙ�Ù�Ù�Ù� Ø§Ù�Ù�Ù�Ø§Ø¹Ù�Ø¯</option>
-              <option value="services">Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø§Øª</option>
-              <option value="packages">Ø§Ù�Ø¨Ø§Ù�Ø§Øª Ù�Ø§Ù�Ø£Ø³Ø¹Ø§Ø±</option>
-              <option value="portfolio">Ù�Ø¹Ø±Ø¶ Ø§Ù�Ø£Ø¹Ù�Ø§Ù�</option>
-              <option value="videos">Ø§Ù�ÙÙ�Ø¯Ù�Ù�Ù�Ø§Øª</option>
-              <option value="messages">Ø±Ø³Ø§Ø¦Ù� Ø§Ù�ØªÙ�Ø§ØµÙ�</option>
-              <option value="testimonials">Ø¢Ø±Ø§Ø¡ Ø§Ù�Ø¹Ù�Ù�Ø§Ø¡</option>
-              <option value="offers">Ø§Ù�Ø¹Ø±Ù�Ø¶ Ø§Ù�Ø®Ø§ØµØ©</option>
-              <option value="idcards">Ø¨Ø·Ø§Ù�Ø§Øª Ø§Ù�ØªØ¹Ø±Ù�Ù</option>
-              <option value="team">Ø¥Ø¯Ø§Ø±Ø© ÙØ±Ù�Ù� Ø§Ù�Ø¹Ù�Ù�</option>
-              <option value="workflow">Ø³Ù�Ø± Ø¹Ù�Ù� Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª</option>
-              <option value="notifications">Ø§Ù�Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ù�Ø§Ù�Ø£ØªÙ�ØªØ©</option>
-              <option value="pro">Ù�Ø±Ù�Ø² 50 Ù�Ù�Ø²Ø© Ø§Ø­ØªØ±Ø§ÙÙ�Ø©</option>
-              <option value="settings">Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù�Ù�Ù�Ù�Ø¹</option>
-              <option value="logs">Ø³Ø¬Ù� Ø§Ù�Ø¹Ù�Ù�Ù�Ø§Øª</option>
+              <option value="dash">لوحة القيادة العامة</option>
+              <option value="bookings">الحجوزات والطلبات</option>
+              <option value="analytics">الإحصائيات والأرباح</option>
+              <option value="calendar">تقويم المواعيد</option>
+              <option value="services">إدارة الخدمات</option>
+              <option value="packages">الباقات والأسعار</option>
+              <option value="portfolio">معرض الأعمال</option>
+              <option value="videos">الفيديوهات</option>
+              <option value="messages">رسائل التواصل</option>
+              <option value="testimonials">آراء العملاء</option>
+              <option value="offers">العروض الخاصة</option>
+              <option value="idcards">بطاقات التعريف</option>
+              <option value="team">إدارة فريق العمل</option>
+              <option value="workflow">سير عمل الحجوزات</option>
+              <option value="notifications">الإشعارات والأتمتة</option>
+              <option value="pro">مركز 50 ميزة احترافية</option>
+              <option value="settings">إعدادات الموقع</option>
+              <option value="logs">سجل العمليات</option>
             </select>
           </div>
 
@@ -998,11 +998,11 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª Ù�Ø§Ù�Ø·Ù�Ø¨Ø§Øª Ø§Ù�Ù�Ø§Ø±Ø¯Ø©
+                  إدارة الحجوزات والطلبات الواردة
                 </h2>
 
                 <p className="text-xs text-neutral-400 mt-2">
-                  Ø¬Ù�Ù�Ø¹ Ø§Ù�Ø­Ø¬Ù�Ø²Ø§Øª Ø§Ù�Ù�Ø§Ø¯Ù�Ø© Ù�Ù� Ø§Ù�Ù�Ù�Ù�Ø¹.
+                  جميع الحجوزات القادمة من الموقع.
                 </p>
               </div>
 
@@ -1011,7 +1011,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   <input
                     value={bookingSearch}
                     onChange={e => setBookingSearch(e.target.value)}
-                    placeholder="Ø¨Ø­Ø« Ø¨Ø§Ù�Ø§Ø³Ù�Ø� Ø§Ù�Ù�Ø§ØªÙØ� Ø§Ù�Ø¨Ø±Ù�Ø¯Ø� Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©Ø� Ø§Ù�Ù�Ù�Ø§Ù� Ø£Ù� Ø±Ù�Ù� Ø§Ù�Ø­Ø¬Ø²..."
+                    placeholder="بحث بالاسم، الهاتف، البريد، المناسبة، المكان أو رقم الحجز..."
                     className="md:col-span-1 bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-amber-500"
                   />
                   <select
@@ -1019,29 +1019,29 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     onChange={e => setBookingStatusFilter(e.target.value)}
                     className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white text-sm"
                   >
-                    <option value="all">Ù�Ù� Ø§Ù�Ø­Ø§Ù�Ø§Øª</option>
-                    <option value="new">Ø¬Ø¯Ù�Ø¯</option>
-                    <option value="confirmed">Ù�Ø¤Ù�Ø¯</option>
-                    <option value="processing">Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©</option>
-                    <option value="completed">Ù�Ù�ØªÙ�Ù�</option>
-                    <option value="cancelled">Ù�Ù�ØºÙ�</option>
+                    <option value="all">كل الحالات</option>
+                    <option value="new">جديد</option>
+                    <option value="confirmed">مؤكد</option>
+                    <option value="processing">قيد المعالجة</option>
+                    <option value="completed">مكتمل</option>
+                    <option value="cancelled">ملغى</option>
                   </select>
                   <select
                     value={bookingWilayaFilter}
                     onChange={e => setBookingWilayaFilter(e.target.value)}
                     className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white text-sm"
                   >
-                    <option value="all">Ù�Ù� Ø§Ù�Ù�Ù�Ø§Ù�Ø§Øª</option>
+                    <option value="all">كل الولايات</option>
                     {bookingWilayas.map(w => <option key={w} value={w}>{w}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-3 text-xs text-neutral-500">
-                  <span>Ø¹Ø±Ø¶ {filteredBookings.length} Ù�Ù� {safeBookings.length} Ø­Ø¬Ø²</span>
+                  <span>عرض {filteredBookings.length} من {safeBookings.length} حجز</span>
                   <button
                     onClick={() => { setBookingSearch(''); setBookingStatusFilter('all'); setBookingWilayaFilter('all'); }}
                     className="px-3 py-2 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white"
                   >
-                    Ø¥Ø¹Ø§Ø¯Ø© Ø¶Ø¨Ø· Ø§Ù�Ø¨Ø­Ø«
+                    إعادة ضبط البحث
                   </button>
                 </div>
               </div>
@@ -1051,32 +1051,32 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   <div key={booking.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 hover:border-amber-500/30 transition-all">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div>
-                        <div className="font-bold text-white">{booking.groomName || 'Ø¨Ø¯Ù�Ù� Ø§Ø³Ù�'}</div>
-                        <div className="text-xs text-neutral-500 mt-1">{booking.brideName || 'â��'} â�¢ #{String(booking.id || '').slice(-6)}</div>
+                        <div className="font-bold text-white">{booking.groomName || 'بدون اسم'}</div>
+                        <div className="text-xs text-neutral-500 mt-1">{booking.brideName || '—'} • #{String(booking.id || '').slice(-6)}</div>
                       </div>
                       <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-neutral-800 text-amber-400 border border-amber-500/20">
-                        {booking.status === 'new' ? 'Ø¬Ø¯Ù�Ø¯' : booking.status === 'confirmed' ? 'Ù�Ø¤Ù�Ø¯' : booking.status === 'processing' ? 'Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©' : booking.status === 'completed' ? 'Ù�Ù�ØªÙ�Ù�' : 'Ù�Ù�ØºÙ�'}
+                        {booking.status === 'new' ? 'جديد' : booking.status === 'confirmed' ? 'مؤكد' : booking.status === 'processing' ? 'قيد المعالجة' : booking.status === 'completed' ? 'مكتمل' : 'ملغى'}
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-3 text-xs mb-4">
-                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©</span><span className="text-neutral-200">{booking.eventType || 'â��'}</span></div>
-                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">Ø§Ù�ØªØ§Ø±Ù�Ø®</span><span className="text-neutral-200">{Array.isArray(booking.eventDates) && booking.eventDates.length ? booking.eventDates.join(' â�¢ ') : booking.eventDate || 'â��'}</span></div>
-                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">Ø§Ù�Ù�Ù�Ø§Ù�Ø©</span><span className="text-neutral-200">{booking.wilaya || 'â��'}</span></div>
-                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">Ø§Ù�Ù�Ø§ØªÙ</span><a href={`tel:${booking.phone || ''}`} className="text-amber-400">{booking.phone || 'â��'}</a></div>
+                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">المناسبة</span><span className="text-neutral-200">{booking.eventType || '—'}</span></div>
+                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">التاريخ</span><span className="text-neutral-200">{Array.isArray(booking.eventDates) && booking.eventDates.length ? booking.eventDates.join(' • ') : booking.eventDate || '—'}</span></div>
+                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">الولاية</span><span className="text-neutral-200">{booking.wilaya || '—'}</span></div>
+                      <div className="bg-neutral-950 rounded-xl p-3"><span className="text-neutral-500 block mb-1">الهاتف</span><a href={`tel:${booking.phone || ''}`} className="text-amber-400">{booking.phone || '—'}</a></div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => setInvoiceModalData(booking)} className="flex-1 min-w-[110px] px-3 py-2.5 rounded-xl bg-amber-500 text-neutral-950 font-bold text-xs">Ø¹Ø±Ø¶ Ø§Ù�ØªÙØ§ØµÙ�Ù�</button>
+                      <button onClick={() => setInvoiceModalData(booking)} className="flex-1 min-w-[110px] px-3 py-2.5 rounded-xl bg-amber-500 text-neutral-950 font-bold text-xs">عرض التفاصيل</button>
                       <button onClick={() => setBookingEditModal({
                         ...booking,
                         eventDates: Array.isArray(booking.eventDates) && booking.eventDates.length ? booking.eventDates.join("\n") : (booking.eventDate || ''),
                         totalPrice: booking.totalPrice ?? booking.total ?? booking.price ?? '',
                         totalPaid: booking.totalPaid ?? booking.paidAmount ?? booking.paid ?? ''
-                      })} className="px-3 py-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-bold">ØªØ¹Ø¯Ù�Ù�</button>
-                      {booking.phone && <a href={`https://wa.me/${String(booking.phone).replace(/[^0-9]/g,'')}`} target="_blank" rel="noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">Ù�Ø§ØªØ³Ø§Ø¨</a>}
+                      })} className="px-3 py-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-bold">تعديل</button>
+                      {booking.phone && <a href={`https://wa.me/${String(booking.phone).replace(/[^0-9]/g,'')}`} target="_blank" rel="noreferrer" className="px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">واتساب</a>}
                     </div>
                   </div>
                 ))}
-                {!filteredBookings.length && <div className="text-center py-12 text-neutral-500 bg-neutral-900 border border-neutral-800 rounded-2xl">Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø­Ø¬Ù�Ø²Ø§Øª Ù�Ø·Ø§Ø¨Ù�Ø© Ù�Ù�Ø¨Ø­Ø«.</div>}
+                {!filteredBookings.length && <div className="text-center py-12 text-neutral-500 bg-neutral-900 border border-neutral-800 rounded-2xl">لا توجد حجوزات مطابقة للبحث.</div>}
               </div>
 
               <div className="hidden md:block bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden">
@@ -1087,12 +1087,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                     <thead className="bg-neutral-950 text-neutral-400 border-b border-neutral-800">
                       <tr>
-                        <th className="p-4">Ø§Ù�Ø¹Ø±Ù�Ø³ Ù�Ø§Ù�Ø¹Ø±Ù�Ø³</th>
-                        <th className="p-4">Ø§Ù�Ù�Ø§ØªÙ</th>
-                        <th className="p-4">Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø© Ù�Ø§Ù�ØªØ§Ø±Ù�Ø®</th>
-                        <th className="p-4">Ø§Ù�Ù�Ù�Ø§Ù�</th>
-                        <th className="p-4">Ø§Ù�Ø­Ø§Ù�Ø©</th>
-                        <th className="p-4">Ø§Ù�Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª</th>
+                        <th className="p-4">العريس والعروس</th>
+                        <th className="p-4">الهاتف</th>
+                        <th className="p-4">المناسبة والتاريخ</th>
+                        <th className="p-4">المكان</th>
+                        <th className="p-4">الحالة</th>
+                        <th className="p-4">الإجراءات</th>
                       </tr>
                     </thead>
 
@@ -1104,7 +1104,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                             colSpan={6}
                             className="p-10 text-center text-neutral-500"
                           >
-                            {safeBookings.length === 0 ? 'Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø­Ø¬Ù�Ø²Ø§Øª Ø­ØªÙ� Ø§Ù�Ø¢Ù�.' : 'Ù�Ø§ ØªÙ�Ø¬Ø¯ Ù�ØªØ§Ø¦Ø¬ Ù�Ø·Ø§Ø¨Ù�Ø© Ù�Ù�Ø¨Ø­Ø«.'}
+                            {safeBookings.length === 0 ? 'لا توجد حجوزات حتى الآن.' : 'لا توجد نتائج مطابقة للبحث.'}
                           </td>
                         </tr>
                       ) : (
@@ -1151,9 +1151,9 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                             <td className="p-4">
                               <span className="px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-200">
                                 {b.status === 'new'
-                                  ? 'Ø¬Ø¯Ù�Ø¯'
+                                  ? 'جديد'
                                   : b.status === 'confirmed'
-                                  ? 'Ù�Ø¤Ù�Ø¯'
+                                  ? 'مؤكد'
                                   : b.status || '-'}
                               </span>
                             </td>
@@ -1171,18 +1171,18 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                   }
                                   className="bg-neutral-950 border border-amber-500/30 rounded-lg px-3 py-1.5 text-xs text-white"
                                 >
-                                  <option value="new">Ø¬Ø¯Ù�Ø¯</option>
+                                  <option value="new">جديد</option>
                                   <option value="confirmed">
-                                    ØªØ£Ù�Ù�Ø¯ Ø§Ù�Ø­Ø¬Ø²
+                                    تأكيد الحجز
                                   </option>
                                   <option value="processing">
-                                    Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©
+                                    قيد المعالجة
                                   </option>
                                   <option value="completed">
-                                    Ù�Ù�ØªÙ�Ù�
+                                    مكتمل
                                   </option>
                                   <option value="cancelled">
-                                    Ù�Ù�ØºÙ�
+                                    ملغى
                                   </option>
                                 </select>
 
@@ -1191,7 +1191,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                     setInvoiceModalData(b)
                                   }
                                   className="p-2 bg-neutral-800 text-amber-400 rounded-lg"
-                                  title="Ø¹Ø±Ø¶ Ù�Ù� ØªÙØ§ØµÙ�Ù� Ø§Ù�Ø­Ø¬Ø²"
+                                  title="عرض كل تفاصيل الحجز"
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
@@ -1204,14 +1204,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                     totalPaid: b.totalPaid ?? b.paidAmount ?? b.paid ?? ''
                                   })}
                                   className="p-2 bg-neutral-800 text-sky-400 rounded-lg"
-                                  title="ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø­Ø¬Ø² Ø¨Ø§Ù�Ù�Ø§Ù�Ù�"
+                                  title="تعديل الحجز بالكامل"
                                 >
                                   <Edit className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => setWorkflowBooking(b)}
                                   className="p-2 bg-neutral-800 text-amber-400 rounded-lg"
-                                  title="Ø³Ù�Ø± Ø¹Ù�Ù� Ø§Ù�Ø­Ø¬Ø²"
+                                  title="سير عمل الحجز"
                                 >
                                   <CheckSquare className="w-4 h-4" />
                                 </button>
@@ -1219,7 +1219,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                 <a
                                   href={b.phone ? `tel:${b.phone}` : '#'}
                                   className="p-2 bg-neutral-800 text-green-400 rounded-lg"
-                                  title="Ø§ØªØµØ§Ù�"
+                                  title="اتصال"
                                 >
                                   <PhoneCall className="w-4 h-4" />
                                 </a>
@@ -1229,7 +1229,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                     deleteBooking(b.id)
                                   }
                                   className="p-2 text-red-400 rounded-lg hover:bg-red-500/10"
-                                  title="Ø­Ø°Ù"
+                                  title="حذف"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -1273,23 +1273,23 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
         {activeTab === 'notifications' && (
             <div className="space-y-6">
               <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <h2 className="text-2xl font-bold">Ø§Ù�Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ù�Ø§Ù�Ø£ØªÙ�ØªØ©</h2>
-                <p className="text-xs text-neutral-400 mt-2">ØªÙ�Ø¨Ù�Ù�Ø§Øª Ù�Ù�Ø­Ø© Ø§Ù�ØªØ­Ù�Ù� Ù�Ù�Ø§Ø¦Ù�Ø© Ø¹Ù�Ù�Ù�Ø§Øª Ø§Ù�Ø£ØªÙ�ØªØ© Ø§Ù�Ø£Ø®Ù�Ø±Ø©.</p>
+                <h2 className="text-2xl font-bold">الإشعارات والأتمتة</h2>
+                <p className="text-xs text-neutral-400 mt-2">تنبيهات لوحة التحكم وقائمة عمليات الأتمتة الأخيرة.</p>
                 <button
                   onClick={handleEnablePushNotifications}
                   className="mt-4 px-4 py-2.5 bg-amber-500 text-black rounded-xl text-xs font-bold"
                 >
-                  ØªÙØ¹Ù�Ù� Ø¥Ø´Ø¹Ø§Ø±Ø§Øª Ø§Ù�Ù�ØªØµÙØ­
+                  تفعيل إشعارات المتصفح
                 </button>
               </div>
               <div className="grid gap-3">
                 {automationNotifications.map((item:any) => (
                   <div key={item.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="font-bold">{item.type === 'status_change' ? 'ØªØºÙ�Ù�Ø± Ø­Ø§Ù�Ø© Ø§Ù�Ø­Ø¬Ø²' : item.type === 'whatsapp_manual' ? 'WhatsApp' : 'Automation'}</div>
+                      <div className="font-bold">{item.type === 'status_change' ? 'تغيير حالة الحجز' : item.type === 'whatsapp_manual' ? 'WhatsApp' : 'Automation'}</div>
                       <span className="text-[11px] text-neutral-500">{item.status || 'queued'}</span>
                     </div>
-                    <div className="text-sm text-neutral-300 mt-2">{item.groomName || 'â��'} {item.toStatus ? `â�¢ ${item.fromStatus || ''} â�� ${item.toStatus}` : ''}</div>
+                    <div className="text-sm text-neutral-300 mt-2">{item.groomName || '—'} {item.toStatus ? `• ${item.fromStatus || ''} — ${item.toStatus}` : ''}</div>
                     {item.message && <div className="text-xs text-neutral-500 mt-2 line-clamp-2">{item.message}</div>}
                   </div>
                 ))}
@@ -1304,10 +1304,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <h2 className="text-2xl font-bold text-white">
-                    Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø§Øª
+                    إدارة الخدمات
                   </h2>
                   <p className="text-xs text-neutral-400 mt-2">
-                    Ø¥Ø¶Ø§ÙØ© Ù�ØªØ¹Ø¯Ù�Ù� Ù�Ø­Ø°Ù Ø§Ù�Ø®Ø¯Ù�Ø§Øª.
+                    إضافة وتعديل وحذف الخدمات.
                   </p>
                 </div>
 
@@ -1329,7 +1329,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" />
-                  Ø¥Ø¶Ø§ÙØ© Ø®Ø¯Ù�Ø©
+                  إضافة خدمة
                 </button>
 
               </div>
@@ -1366,7 +1366,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                           <span className="text-amber-400 font-bold">
                             {service.price
                               ? `${service.price} DA`
-                              : 'Ø­Ø³Ø¨ Ø§Ù�Ø·Ù�Ø¨'}
+                              : 'حسب الطلب'}
                           </span>
 
                           <div className="flex items-center gap-2">
@@ -1384,7 +1384,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                               onClick={() => {
                                 if (
                                   confirm(
-                                    'Ù�Ù� ØªØ±Ù�Ø¯ Ø­Ø°Ù Ù�Ø°Ù� Ø§Ù�Ø®Ø¯Ù�Ø©Ø�'
+                                    'هل تريد حذف هذه الخدمة؟'
                                   )
                                 ) {
                                   deleteService(service.id);
@@ -1405,7 +1405,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   ))
                 ) : (
                   <div className="col-span-full bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø®Ø¯Ù�Ø§Øª Ø­Ø§Ù�Ù�Ø§Ù�.
+                    لا توجد خدمات حالياً.
                   </div>
                 )}
 
@@ -1421,10 +1421,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <h2 className="text-2xl font-bold text-white">
-                    Ø§Ù�Ø¨Ø§Ù�Ø§Øª Ù�Ø§Ù�Ø£Ø³Ø¹Ø§Ø±
+                    الباقات والأسعار
                   </h2>
                   <p className="text-xs text-neutral-400 mt-2">
-                    Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø¨Ø§Ù�Ø§Øª Ø§Ù�Ø®Ø§ØµØ© Ø¨Ù� Ibra Production.
+                    إدارة الباقات الخاصة بـ Ibra Production.
                   </p>
                 </div>
 
@@ -1446,7 +1446,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" />
-                  Ø¥Ø¶Ø§ÙØ© Ø¨Ø§Ù�Ø©
+                  إضافة باقة
                 </button>
 
               </div>
@@ -1471,7 +1471,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                       <div className="text-2xl font-bold text-amber-400 mt-5">
                         {pkg.price
                           ? `${pkg.price} DA`
-                          : 'Ø­Ø³Ø¨ Ø§Ù�Ø·Ù�Ø¨'}
+                          : 'حسب الطلب'}
                       </div>
 
                       {Array.isArray(pkg.features) &&
@@ -1508,7 +1508,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                           onClick={() => {
                             if (
                               confirm(
-                                'Ù�Ù� ØªØ±Ù�Ø¯ Ø­Ø°Ù Ù�Ø°Ù� Ø§Ù�Ø¨Ø§Ù�Ø©Ø�'
+                                'هل تريد حذف هذه الباقة؟'
                               )
                             ) {
                               deletePackage(pkg.id);
@@ -1525,7 +1525,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   ))
                 ) : (
                   <div className="col-span-full bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø¨Ø§Ù�Ø§Øª Ø­Ø§Ù�Ù�Ø§Ù�.
+                    لا توجد باقات حالياً.
                   </div>
                 )}
 
@@ -1540,10 +1540,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <h2 className="text-2xl font-bold text-white">
-                    Ù�Ø¹Ø±Ø¶ Ø§Ù�Ø£Ø¹Ù�Ø§Ù�
+                    معرض الأعمال
                   </h2>
                   <p className="text-xs text-neutral-400 mt-2">
-                    Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�ØµÙ�Ø± Ù�Ø§Ù�Ø£Ø¹Ù�Ø§Ù� Ø§Ù�Ù�Ù�Ø´Ù�Ø±Ø© ÙÙ� Ø§Ù�Ù�Ù�Ù�Ø¹.
+                    إدارة الصور والأعمال المنشورة في الموقع.
                   </p>
                 </div>
 
@@ -1571,7 +1571,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" />
-                  Ø¥Ø¶Ø§ÙØ© Ø¹Ù�Ù�
+                  إضافة عمل
                 </button>
 
               </div>
@@ -1604,7 +1604,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                         </div>
 
                         <div className="text-xs text-neutral-400 mt-1">
-                          {item.location || ''} â�¢ {item.date || ''}
+                          {item.location || ''} • {item.date || ''}
                         </div>
 
                         <div className="flex items-center justify-between mt-5">
@@ -1617,8 +1617,8 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                             }`}
                           >
                             {item.visible !== false
-                              ? 'Ø¸Ø§Ù�Ø±'
-                              : 'Ù�Ø®ÙÙ�'}
+                              ? 'ظاهر'
+                              : 'مخفي'}
                           </span>
 
                           <div className="flex items-center gap-2">
@@ -1655,7 +1655,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   ))
                 ) : (
                   <div className="col-span-full bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø£Ø¹Ù�Ø§Ù� ÙÙ� Ø§Ù�Ù�Ø¹Ø±Ø¶ Ø­Ø§Ù�Ù�Ø§Ù�.
+                    لا توجد أعمال في المعرض حالياً.
                   </div>
                 )}
 
@@ -1668,7 +1668,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
   <div className="space-y-6">
     <div className="flex items-center justify-between">
       <h2 className="text-2xl font-bold font-cinzel text-white">
-        Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�ÙÙ�Ø¯Ù�Ù�Ù�Ø§Øª
+        إدارة الفيديوهات
       </h2>
 
       <button
@@ -1685,7 +1685,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
         className="flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-sm"
       >
         <Plus className="w-4 h-4" />
-        Ø¥Ø¶Ø§ÙØ© ÙÙ�Ø¯Ù�Ù�
+        إضافة فيديو
       </button>
     </div>
 
@@ -1726,19 +1726,19 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold"
             >
               <Edit className="w-4 h-4" />
-              ØªØ¹Ø¯Ù�Ù�
+              تعديل
             </button>
 
             <button
               onClick={() => {
-                if (confirm('Ù�Ù� Ø£Ù�Øª Ù�ØªØ£Ù�Ø¯ Ù�Ù� Ø­Ø°Ù Ù�Ø°Ø§ Ø§Ù�ÙÙ�Ø¯Ù�Ù�Ø�')) {
+                if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
                   deleteVideoItem(v.id);
                 }
               }}
               className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold"
             >
               <Trash2 className="w-4 h-4" />
-              Ø­Ø°Ù
+              حذف
             </button>
           </div>
         </div>
@@ -1751,7 +1751,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold text-white">
-              {videoModal.id ? 'ØªØ¹Ø¯Ù�Ù� Ø§Ù�ÙÙ�Ø¯Ù�Ù�' : 'Ø¥Ø¶Ø§ÙØ© ÙÙ�Ø¯Ù�Ù� Ø¬Ø¯Ù�Ø¯'}
+              {videoModal.id ? 'تعديل الفيديو' : 'إضافة فيديو جديد'}
             </h3>
 
             <button
@@ -1770,7 +1770,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 titleAr: e.target.value
               })
             }
-            placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�ÙÙ�Ø¯Ù�Ù� Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©"
+            placeholder="عنوان الفيديو بالعربية"
             className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"
           />
 
@@ -1782,7 +1782,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 titleFr: e.target.value
               })
             }
-            placeholder="Titre du vidÃ©o"
+            placeholder="Titre du vidéo"
             className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"
           />
 
@@ -1890,7 +1890,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 duration: e.target.value
               })
             }
-            placeholder="Ø§Ù�Ù�Ø¯Ø© Ù�Ø«Ø§Ù�: 01:25"
+            placeholder="المدة مثال: 01:25"
             className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"
           />
 
@@ -1907,14 +1907,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               }}
               className="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold"
             >
-              Ø­ÙØ¸
+              حفظ
             </button>
 
             <button
               onClick={() => setVideoModal(null)}
               className="px-6 py-3 rounded-xl bg-neutral-800 text-white font-bold"
             >
-              Ø¥Ù�ØºØ§Ø¡
+              إلغاء
             </button>
           </div>
 
@@ -1929,12 +1929,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø¢Ø±Ø§Ø¡ Ø§Ù�Ø¹Ù�Ù�Ø§Ø¡
+                  آراء العملاء
                 </h2>
                 <p className="text-xs text-neutral-400 mt-2">
-                  Ø¥Ø¯Ø§Ø±Ø© Ø´Ù�Ø§Ø¯Ø§Øª Ù�Ø¢Ø±Ø§Ø¡ Ø§Ù�Ø¹Ù�Ù�Ø§Ø¡ Ù�ØµÙ�Ø±Ù�Ù�.
+                  إدارة شهادات وآراء العملاء وصورهم.
                 </p>
-                <button onClick={()=>setTestimonialModal({clientName:'',rating:5,commentAr:'',commentFr:'',commentEn:'',date:new Date().toISOString().slice(0,10),approved:true,image:''})} className="mt-4 px-5 py-2.5 bg-amber-500 text-neutral-950 rounded-xl font-bold">+ Ø¥Ø¶Ø§ÙØ© Ø±Ø£Ù� Ø¹Ù�Ù�Ù�</button>
+                <button onClick={()=>setTestimonialModal({clientName:'',rating:5,commentAr:'',commentFr:'',commentEn:'',date:new Date().toISOString().slice(0,10),approved:true,image:''})} className="mt-4 px-5 py-2.5 bg-amber-500 text-neutral-950 rounded-xl font-bold">+ إضافة رأي عميل</button>
               </div>
 
               <div className="space-y-4">
@@ -1948,12 +1948,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     >
 
                       <div className="flex items-start justify-between gap-4">
-                        <button onClick={()=>setTestimonialModal({...item})} className="px-3 py-2 bg-neutral-800 rounded-xl text-xs font-bold"><Edit className="w-4 h-4 inline ml-1"/>ØªØ¹Ø¯Ù�Ù�</button>
+                        <button onClick={()=>setTestimonialModal({...item})} className="px-3 py-2 bg-neutral-800 rounded-xl text-xs font-bold"><Edit className="w-4 h-4 inline ml-1"/>تعديل</button>
                         <div>
                           <h3 className="font-bold text-white">
                             {item.name ||
                               item.clientName ||
-                              'Ø¹Ù�Ù�Ù�'}
+                              'عميل'}
                           </h3>
 
                           <p className="text-sm text-neutral-300 mt-3">
@@ -1966,7 +1966,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                         {item.rating && (
                           <span className="text-amber-400 text-sm">
-                            â�� {item.rating}
+                            ★ {item.rating}
                           </span>
                         )}
 
@@ -1976,7 +1976,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   ))
                 ) : (
                   <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø¢Ø±Ø§Ø¡ Ø­Ø§Ù�Ù�Ø§Ù�.
+                    لا توجد آراء حالياً.
                   </div>
                 )}
 
@@ -1990,12 +1990,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø§Ù�Ø¹Ø±Ù�Ø¶ Ø§Ù�Ø®Ø§ØµØ©
+                  العروض الخاصة
                 </h2>
                 <p className="text-xs text-neutral-400 mt-2">
-                  Ø¥Ø¯Ø§Ø±Ø© Ø§Ù�Ø¹Ø±Ù�Ø¶ Ø§Ù�ØªÙ� ØªØ¸Ù�Ø± Ù�Ù�Ø¹Ù�Ù�Ø§Ø¡.
+                  إدارة العروض التي تظهر للعملاء.
                 </p>
-                <button onClick={()=>setOfferModal({titleAr:'',titleFr:'',titleEn:'',descAr:'',descFr:'',descEn:'',oldPrice:'',newPrice:'',discountPercentage:'',startDate:'',endDate:'',image:'',active:true})} className="mt-4 px-5 py-2.5 bg-amber-500 text-neutral-950 rounded-xl font-bold">+ Ø¥Ø¶Ø§ÙØ© Ø¹Ø±Ø¶</button>
+                <button onClick={()=>setOfferModal({titleAr:'',titleFr:'',titleEn:'',descAr:'',descFr:'',descEn:'',oldPrice:'',newPrice:'',discountPercentage:'',startDate:'',endDate:'',image:'',active:true})} className="mt-4 px-5 py-2.5 bg-amber-500 text-neutral-950 rounded-xl font-bold">+ إضافة عرض</button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -2008,20 +2008,20 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     >
 
                       <div className="flex items-center justify-between">
-                        <div className="flex gap-2"><button onClick={()=>setOfferModal({...offer})} className="px-3 py-2 bg-neutral-800 rounded-xl text-xs font-bold"><Edit className="w-4 h-4 inline ml-1"/>ØªØ¹Ø¯Ù�Ù�</button></div>
+                        <div className="flex gap-2"><button onClick={()=>setOfferModal({...offer})} className="px-3 py-2 bg-neutral-800 rounded-xl text-xs font-bold"><Edit className="w-4 h-4 inline ml-1"/>تعديل</button></div>
                         <Tag className="w-6 h-6 text-amber-400" />
 
                         <span className="text-xs text-neutral-500">
                           {offer.visible !== false
-                            ? 'Ù�Ø´Ø·'
-                            : 'Ù�Ø®ÙÙ�'}
+                            ? 'نشط'
+                            : 'مخفي'}
                         </span>
                       </div>
 
                       <h3 className="font-bold text-white text-lg mt-5">
                         {offer.titleAr ||
                           offer.nameAr ||
-                          'Ø¹Ø±Ø¶ Ø®Ø§Øµ'}
+                          'عرض خاص'}
                       </h3>
 
                       <p className="text-sm text-neutral-400 mt-2">
@@ -2040,7 +2040,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   ))
                 ) : (
                   <div className="col-span-full bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø¹Ø±Ù�Ø¶ Ø­Ø§Ù�Ù�Ø§Ù�.
+                    لا توجد عروض حالياً.
                   </div>
                 )}
 
@@ -2054,11 +2054,11 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø±Ø³Ø§Ø¦Ù� Ø§Ù�ØªÙ�Ø§ØµÙ�
+                  رسائل التواصل
                 </h2>
 
                 <p className="text-xs text-neutral-400 mt-2">
-                  Ø§Ù�Ø±Ø³Ø§Ø¦Ù� Ø§Ù�Ù�Ø±Ø³Ù�Ø© Ù�Ù� Ø²Ù�Ø§Ø± Ø§Ù�Ù�Ù�Ù�Ø¹.
+                  الرسائل المرسلة من زوار الموقع.
                 </p>
               </div>
 
@@ -2066,7 +2066,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 {safeMessages.length === 0 ? (
                   <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø±Ø³Ø§Ø¦Ù�.
+                    لا توجد رسائل.
                   </div>
                 ) : (
                   safeMessages.map((message: any) => (
@@ -2086,12 +2086,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                           <div className="flex items-center gap-3">
 
                             <h3 className="font-bold text-white">
-                              {message.name || 'Ø²Ø§Ø¦Ø±'}
+                              {message.name || 'زائر'}
                             </h3>
 
                             {!message.read && (
                               <span className="text-[10px] bg-amber-500 text-neutral-950 px-2 py-1 rounded-full font-bold">
-                                Ø¬Ø¯Ù�Ø¯
+                                جديد
                               </span>
                             )}
 
@@ -2101,13 +2101,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                             {message.phone && (
                               <span>
-                                Ø§Ù�Ù�Ø§ØªÙ: {message.phone}
+                                الهاتف: {message.phone}
                               </span>
                             )}
 
                             {message.email && (
                               <span>
-                                Ø§Ù�Ø¨Ø±Ù�Ø¯: {message.email}
+                                البريد: {message.email}
                               </span>
                             )}
 
@@ -2131,7 +2131,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                                 )
                               }
                               className="p-2 bg-green-500/10 text-green-400 rounded-lg"
-                              title="ØªØ­Ø¯Ù�Ø¯ Ù�Ù�Ù�Ø±Ù�Ø¡"
+                              title="تحديد كمقروء"
                             >
                               <Check className="w-4 h-4" />
                             </button>
@@ -2141,7 +2141,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                             onClick={() => {
                               if (
                                 confirm(
-                                  'Ù�Ù� ØªØ±Ù�Ø¯ Ø­Ø°Ù Ù�Ø°Ù� Ø§Ù�Ø±Ø³Ø§Ù�Ø©Ø�'
+                                  'هل تريد حذف هذه الرسالة؟'
                                 )
                               ) {
                                 deleteContactMessage(
@@ -2150,7 +2150,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                               }
                             }}
                             className="p-2 bg-red-500/10 text-red-400 rounded-lg"
-                            title="Ø­Ø°Ù"
+                            title="حذف"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -2335,10 +2335,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù�Ù�Ù�Ù�Ø¹
+                  إعدادات الموقع
                 </h2>
                 <p className="text-xs text-neutral-400 mt-2">
-                  ØªØ¹Ø¯Ù�Ù� Ù�Ø¹Ù�Ù�Ù�Ø§Øª Ù�Ø¨Ù�Ø§Ù�Ø§Øª Ibra Production.
+                  تعديل معلومات وبيانات Ibra Production.
                 </p>
               </div>
 
@@ -2346,7 +2346,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <label className="block text-xs text-neutral-400 mb-2">
-                    Ø§Ø³Ù� Ø§Ù�Ù�Ù�Ø§Ù�Ø©
+                    اسم الوكالة
                   </label>
                   <input
                     value={settings.agencyName || ''}
@@ -2362,7 +2362,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <label className="block text-xs text-neutral-400 mb-2">
-                    Ø§Ù�Ù�Ø§ØªÙ
+                    الهاتف
                   </label>
                   <input
                     value={settings.phone || ''}
@@ -2394,7 +2394,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <label className="block text-xs text-neutral-400 mb-2">
-                    Ø§Ù�Ø¨Ø±Ù�Ø¯ Ø§Ù�Ø¥Ù�Ù�ØªØ±Ù�Ù�Ù�
+                    البريد الإلكتروني
                   </label>
                   <input
                     value={settings.email || ''}
@@ -2410,7 +2410,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 <div>
                   <label className="block text-xs text-neutral-400 mb-2">
-                    Ø§Ù�Ø¹Ù�Ù�Ø§Ù� Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©
+                    العنوان بالعربية
                   </label>
                   <input
                     value={settings.addressAr || ''}
@@ -2432,11 +2432,11 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                         'ibra_settings',
                         JSON.stringify(settings)
                       );
-                      alert('ØªÙ� Ø­ÙØ¸ Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù�Ù�Ù�Ù�Ø¹ Ø¨Ù�Ø¬Ø§Ø­.');
+                      alert('تم حفظ إعدادات الموقع بنجاح.');
                     }}
                     className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-neutral-950 rounded-xl font-bold text-sm"
                   >
-                    Ø­ÙØ¸ Ø§Ù�Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª
+                    حفظ الإعدادات
                   </button>
 
                 </div>
@@ -2446,7 +2446,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6">
 
                 <h3 className="font-bold text-white mb-4">
-                  Ø§Ù�Ù�Ø³Ø® Ø§Ù�Ø§Ø­ØªÙ�Ø§Ø·Ù�
+                  النسخ الاحتياطي
                 </h3>
 
                 <div className="flex flex-wrap gap-3">
@@ -2456,14 +2456,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     className="flex items-center gap-2 px-5 py-3 bg-neutral-800 hover:bg-neutral-700 text-white rounded-xl text-sm font-bold"
                   >
                     <Download className="w-4 h-4" />
-                    ØªØµØ¯Ù�Ø± Ù�Ø³Ø®Ø© Ø§Ø­ØªÙ�Ø§Ø·Ù�Ø©
+                    تصدير نسخة احتياطية
                   </button>
 
                   <label className="flex items-center gap-2 px-5 py-3 bg-neutral-800 hover:bg-neutral-700 text-white rounded-xl text-sm font-bold cursor-pointer">
 
                     <Upload className="w-4 h-4" />
 
-                    Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ù�Ø³Ø®Ø© Ø§Ø­ØªÙ�Ø§Ø·Ù�Ø©
+                    استعادة نسخة احتياطية
 
                     <input
                       type="file"
@@ -2486,10 +2486,10 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Ø³Ø¬Ù� Ø§Ù�Ø¹Ù�Ù�Ù�Ø§Øª
+                  سجل العمليات
                 </h2>
                 <p className="text-xs text-neutral-400 mt-2">
-                  Ø¢Ø®Ø± Ø§Ù�Ø¹Ù�Ù�Ù�Ø§Øª Ø§Ù�ØªÙ� ØªÙ�Øª Ø¯Ø§Ø®Ù� Ù�Ù�Ø­Ø© Ø§Ù�ØªØ­Ù�Ù�.
+                  آخر العمليات التي تمت داخل لوحة التحكم.
                 </p>
               </div>
 
@@ -2513,7 +2513,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                             {log.action ||
                               log.message ||
                               log.description ||
-                              'Ø¹Ù�Ù�Ù�Ø©'}
+                              'عملية'}
                           </div>
 
                           {log.details && (
@@ -2538,7 +2538,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   </div>
                 ) : (
                   <div className="p-10 text-center text-neutral-500">
-                    Ù�Ø§ ØªÙ�Ø¬Ø¯ Ø¹Ù�Ù�Ù�Ø§Øª Ù�Ø³Ø¬Ù�Ø©.
+                    لا توجد عمليات مسجلة.
                   </div>
                 )}
 
@@ -2559,7 +2559,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             <div className="flex items-center justify-between mb-5">
 
               <h3 className="text-lg font-bold text-white">
-                Ø¥Ø±Ø³Ø§Ù� Ø±Ø³Ø§Ù�Ø© ØªØ£Ù�Ù�Ø¯
+                إرسال رسالة تأكيد
               </h3>
 
               <button
@@ -2589,7 +2589,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 onClick={() => setSmsModalData(null)}
                 className="px-5 py-2.5 bg-neutral-800 text-white rounded-xl text-sm"
               >
-                Ø¥Ù�ØºØ§Ø¡
+                إلغاء
               </button>
 
               <button
@@ -2607,7 +2607,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-sm font-bold"
               >
                 <Send className="w-4 h-4" />
-                ÙØªØ­ ØªØ·Ø¨Ù�Ù� SMS
+                فتح تطبيق SMS
               </button>
 
             </div>
@@ -2645,18 +2645,18 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   <div className="w-14 h-14 rounded-2xl bg-amber-500 text-neutral-950 flex items-center justify-center font-black text-xl">IP</div>
                   <div>
                     <div className="text-2xl font-black tracking-wide">IBRA PRODUCTION</div>
-                    <div className="text-sm text-neutral-300 mt-1">ØªÙØ§ØµÙ�Ù� Ø§Ù�Ø­Ø¬Ø² Ø§Ù�Ø±Ø³Ù�Ù�Ø©</div>
+                    <div className="text-sm text-neutral-300 mt-1">تفاصيل الحجز الرسمية</div>
                   </div>
                 </div>
                 <div className="text-left">
-                  <div className="text-[11px] text-neutral-400">Ø±Ù�Ù� Ø§Ù�Ø­Ø¬Ø²</div>
+                  <div className="text-[11px] text-neutral-400">رقم الحجز</div>
                   <div className="text-xl font-black text-amber-400">#{String(invoiceModalData.id || '').slice(-8) || '-'}</div>
                   <div className="mt-2 inline-flex px-3 py-1 rounded-full bg-white/10 text-xs font-bold">
-                    {invoiceModalData.status === 'new' ? 'Ø¬Ø¯Ù�Ø¯' :
-                     invoiceModalData.status === 'confirmed' ? 'Ù�Ø¤Ù�Ø¯' :
-                     invoiceModalData.status === 'processing' ? 'Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©' :
-                     invoiceModalData.status === 'completed' ? 'Ù�Ù�ØªÙ�Ù�' :
-                     invoiceModalData.status === 'cancelled' ? 'Ù�Ù�ØºÙ�' :
+                    {invoiceModalData.status === 'new' ? 'جديد' :
+                     invoiceModalData.status === 'confirmed' ? 'مؤكد' :
+                     invoiceModalData.status === 'processing' ? 'قيد المعالجة' :
+                     invoiceModalData.status === 'completed' ? 'مكتمل' :
+                     invoiceModalData.status === 'cancelled' ? 'ملغى' :
                      invoiceModalData.status || '-'}
                   </div>
                 </div>
@@ -2667,14 +2667,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">Ø¨Ù�Ø§Ù�Ø§Øª Ø§Ù�Ø¹Ù�Ù�Ù�</h3>
+                  <h3 className="text-lg font-black">بيانات العميل</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
-                    ['Ø§Ø³Ù� Ø§Ù�Ø¹Ø±Ù�Ø³', invoiceModalData.groomName],
-                    ['Ø§Ø³Ù� Ø§Ù�Ø¹Ø±Ù�Ø³', invoiceModalData.brideName],
-                    ['Ø±Ù�Ù� Ø§Ù�Ù�Ø§ØªÙ', invoiceModalData.phone],
-                    ['Ø§Ù�Ø¨Ø±Ù�Ø¯ Ø§Ù�Ø¥Ù�Ù�ØªØ±Ù�Ù�Ù�', invoiceModalData.email],
+                    ['اسم العريس', invoiceModalData.groomName],
+                    ['اسم العروس', invoiceModalData.brideName],
+                    ['رقم الهاتف', invoiceModalData.phone],
+                    ['البريد الإلكتروني', invoiceModalData.email],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
                       <div className="text-xs text-neutral-500 mb-1">{label}</div>
@@ -2687,29 +2687,29 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">ØªÙØ§ØµÙ�Ù� Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©</h3>
+                  <h3 className="text-lg font-black">تفاصيل المناسبة</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ù�Ù�Ø¹ Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©</div>
+                    <div className="text-xs text-neutral-500 mb-1">نوع المناسبة</div>
                     <div className="font-bold">{invoiceModalData.eventType || '-'}</div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø§Ù�Ù�Ù�Ø§Ù�Ø©</div>
+                    <div className="text-xs text-neutral-500 mb-1">الولاية</div>
                     <div className="font-bold">{invoiceModalData.wilaya || '-'}</div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø§Ù�Ù�Ù�Ø§Ù� / Ø§Ù�Ù�Ø§Ø¹Ø©</div>
+                    <div className="text-xs text-neutral-500 mb-1">المكان / القاعة</div>
                     <div className="font-bold">{invoiceModalData.venue || '-'}</div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø§Ù�Ù�Ù�Øª</div>
+                    <div className="text-xs text-neutral-500 mb-1">الوقت</div>
                     <div className="font-bold">{invoiceModalData.eventTime || '-'}</div>
                   </div>
                 </div>
 
                 <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-                  <div className="text-xs text-amber-700 mb-2 font-bold">ØªÙ�Ø§Ø±Ù�Ø® Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©</div>
+                  <div className="text-xs text-amber-700 mb-2 font-bold">تواريخ المناسبة</div>
                   {Array.isArray(invoiceModalData.eventDates) && invoiceModalData.eventDates.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {invoiceModalData.eventDates.map((date: string, index: number) => (
@@ -2727,18 +2727,18 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">Ø§Ù�Ø®Ø¯Ù�Ø© Ù�Ø§Ù�Ø¨Ø§Ù�Ø§Øª</h3>
+                  <h3 className="text-lg font-black">الخدمة والباقات</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø§Ù�Ø®Ø¯Ù�Ø©</div>
+                    <div className="text-xs text-neutral-500 mb-1">الخدمة</div>
                     <div className="font-bold">
                       {services.find((s: any) => s.id === invoiceModalData.serviceId)?.titleAr || invoiceModalData.serviceId || '-'}
                     </div>
                     <div className="text-[11px] text-neutral-400 mt-1">ID: {invoiceModalData.serviceId || '-'}</div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø§Ù�Ø¨Ø§Ù�Ø©</div>
+                    <div className="text-xs text-neutral-500 mb-1">الباقة</div>
                     <div className="font-bold">
                       {packages.find((p: any) => p.id === invoiceModalData.packageId)?.nameAr || invoiceModalData.packageId || '-'}
                     </div>
@@ -2746,7 +2746,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                       <div className="text-[11px] text-neutral-400 mt-1">
                         ID: {invoiceModalData.packageId}
                         {packages.find((p: any) => p.id === invoiceModalData.packageId)?.price != null
-                          ? ` â�¢ ${packages.find((p: any) => p.id === invoiceModalData.packageId)?.price} DA`
+                          ? ` • ${packages.find((p: any) => p.id === invoiceModalData.packageId)?.price} DA`
                           : ''}
                       </div>
                     )}
@@ -2757,13 +2757,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">Ø§Ù�Ø¬Ø§Ù�Ø¨ Ø§Ù�Ù�Ø§Ù�Ù� Ù�Ø§Ù�Ù�ØªØ§Ø¨Ø¹Ø©</h3>
+                  <h3 className="text-lg font-black">الجانب المالي والمتابعة</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
-                    ['Ø§Ù�Ø³Ø¹Ø± Ø§Ù�Ø¥Ø¬Ù�Ø§Ù�Ù�', invoiceModalData.totalPrice ?? invoiceModalData.total ?? invoiceModalData.price],
-                    ['Ø§Ù�Ù�Ø¨Ù�Øº Ø§Ù�Ù�Ø¯ÙÙ�Ø¹', invoiceModalData.totalPaid ?? invoiceModalData.paidAmount ?? invoiceModalData.paid],
-                    ['Ø§Ù�Ù�Ø¨Ù�Øº Ø§Ù�Ù�ØªØ¨Ù�Ù�', invoiceModalData.remainingBalance ?? invoiceModalData.remaining ?? invoiceModalData.balance],
+                    ['السعر الإجمالي', invoiceModalData.totalPrice ?? invoiceModalData.total ?? invoiceModalData.price],
+                    ['المبلغ المدفوع', invoiceModalData.totalPaid ?? invoiceModalData.paidAmount ?? invoiceModalData.paid],
+                    ['المبلغ المتبقي', invoiceModalData.remainingBalance ?? invoiceModalData.remaining ?? invoiceModalData.balance],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
                       <div className="text-xs text-neutral-500 mb-1">{label}</div>
@@ -2776,27 +2776,27 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">Ù�Ù�Ø§Ø­Ø¸Ø§Øª Ù�Ù�Ù�ÙØ§Øª</h3>
+                  <h3 className="text-lg font-black">ملاحظات وملفات</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ù�Ù�Ø§Ø­Ø¸Ø§Øª Ø§Ù�Ø¹Ù�Ù�Ù�</div>
-                    <div className="font-medium whitespace-pre-wrap break-words">{invoiceModalData.notes || 'Ù�Ø§ ØªÙ�Ø¬Ø¯ Ù�Ù�Ø§Ø­Ø¸Ø§Øª.'}</div>
+                    <div className="text-xs text-neutral-500 mb-1">ملاحظات العميل</div>
+                    <div className="font-medium whitespace-pre-wrap break-words">{invoiceModalData.notes || 'لا توجد ملاحظات.'}</div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ø¨Ø·Ø§Ù�Ø© Ø§Ù�ØªØ¹Ø±Ù�Ù Ø§Ù�Ù�Ø·Ù�Ù�Ø©</div>
-                    <div className="font-bold break-all">{invoiceModalData.idCardName || 'Ù�Ù�Ù Ø¨Ø·Ø§Ù�Ø© Ø§Ù�ØªØ¹Ø±Ù�Ù'}</div>
+                    <div className="text-xs text-neutral-500 mb-1">بطاقة التعريف الوطنية</div>
+                    <div className="font-bold break-all">{invoiceModalData.idCardName || 'ملف بطاقة التعريف'}</div>
                     {invoiceModalData.idCardUrl ? (
                       <div className="flex flex-wrap gap-2 mt-3">
                         <button type="button" onClick={() => previewIdCard(invoiceModalData)} disabled={idCardLoading} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-neutral-950 text-sm font-bold disabled:opacity-50">
-                          <Eye className="w-4 h-4" /> {idCardLoading ? 'Ø¬Ø§Ø±Ù� Ø§Ù�ØªØ­Ù�Ù�Ù�...' : 'Ù�Ø¹Ø§Ù�Ù�Ø©'}
+                          <Eye className="w-4 h-4" /> {idCardLoading ? 'جاري التحميل...' : 'معاينة'}
                         </button>
                         <button type="button" onClick={() => downloadIdCard(invoiceModalData)} disabled={idCardLoading} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 text-white text-sm font-bold border border-neutral-700 disabled:opacity-50">
-                          <Download className="w-4 h-4" /> ØªØ­Ù�Ù�Ù�
+                          <Download className="w-4 h-4" /> تحميل
                         </button>
                       </div>
                     ) : (
-                      <div className="text-sm text-red-500 mt-1">Ù�Ø§ Ù�Ù�Ø¬Ø¯ Ù�Ù�Ù Ù�Ø±ÙÙ�</div>
+                      <div className="text-sm text-red-500 mt-1">لا يوجد ملف مرفق</div>
                     )}
                   </div>
                 </div>
@@ -2805,11 +2805,11 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <section>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                  <h3 className="text-lg font-black">Ù�Ø¹Ù�Ù�Ù�Ø§Øª Ø§Ù�Ù�Ø¸Ø§Ù�</h3>
+                  <h3 className="text-lg font-black">معلومات النظام</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">ØªØ§Ø±Ù�Ø® Ø¥Ù�Ø´Ø§Ø¡ Ø§Ù�Ø­Ø¬Ø²</div>
+                    <div className="text-xs text-neutral-500 mb-1">تاريخ إنشاء الحجز</div>
                     <div className="font-bold break-all">
                       {typeof invoiceModalData.createdAt === 'string'
                         ? invoiceModalData.createdAt
@@ -2821,7 +2821,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     </div>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-                    <div className="text-xs text-neutral-500 mb-1">Ù�Ø¹Ø±Ù�Ù Ø§Ù�Ø­Ø¬Ø² Ø§Ù�Ù�Ø§Ù�Ù�</div>
+                    <div className="text-xs text-neutral-500 mb-1">معرف الحجز الكامل</div>
                     <div className="font-mono text-xs font-bold break-all">{invoiceModalData.id || '-'}</div>
                   </div>
                 </div>
@@ -2833,7 +2833,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 <section>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-1.5 h-7 bg-amber-500 rounded-full" />
-                    <h3 className="text-lg font-black">Ø¨Ù�Ø§Ù�Ø§Øª Ø¥Ø¶Ø§ÙÙ�Ø©</h3>
+                    <h3 className="text-lg font-black">بيانات إضافية</h3>
                   </div>
                   <div className="space-y-2">
                     {Object.entries(invoiceModalData).filter(([key]) =>
@@ -2851,12 +2851,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               )}
 
               <div className="ibra-print-actions flex flex-wrap gap-2 p-3 rounded-2xl bg-neutral-50 border border-neutral-200">
-                <span className="text-xs text-neutral-500 self-center">ØªØºÙ�Ù�Ø± Ø§Ù�Ø­Ø§Ù�Ø©:</span>
+                <span className="text-xs text-neutral-500 self-center">تغيير الحالة:</span>
                 {[
-                  ['confirmed','ØªØ£Ù�Ù�Ø¯ Ø§Ù�Ø­Ø¬Ø²'],
-                  ['processing','Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©'],
-                  ['completed','Ù�Ù�ØªÙ�Ù�'],
-                  ['cancelled','Ø¥Ù�ØºØ§Ø¡ Ø§Ù�Ø­Ø¬Ø²']
+                  ['confirmed','تأكيد الحجز'],
+                  ['processing','قيد المعالجة'],
+                  ['completed','مكتمل'],
+                  ['cancelled','إلغاء الحجز']
                 ].map(([status,label]) => (
                   <button key={status} type="button" onClick={() => handleStatusChange(invoiceModalData, status)} className="px-3 py-2 rounded-xl bg-white border border-neutral-200 hover:border-amber-400 text-xs font-bold transition-all">
                     {label}
@@ -2869,17 +2869,17 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   onClick={() => setInvoiceModalData(null)}
                   className="px-5 py-3 bg-neutral-100 text-neutral-900 rounded-xl font-bold"
                 >
-                  Ø¥ØºÙ�Ø§Ù�
+                  إغلاق
                 </button>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => {
                       navigator.clipboard?.writeText(String(invoiceModalData.id || ''));
-                      alert('ØªÙ� Ù�Ø³Ø® Ø±Ù�Ù� Ø§Ù�Ø­Ø¬Ø².');
+                      alert('تم نسخ رقم الحجز.');
                     }}
                     className="px-4 py-3 bg-neutral-100 text-neutral-900 rounded-xl font-bold text-sm"
                   >
-                    Ù�Ø³Ø® Ø±Ù�Ù� Ø§Ù�Ø­Ø¬Ø²
+                    نسخ رقم الحجز
                   </button>
                   {invoiceModalData.phone && (
                     <a
@@ -2904,14 +2904,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     }}
                     className="px-4 py-3 bg-neutral-100 text-neutral-900 rounded-xl font-bold text-sm"
                   >
-                    ØªØµØ¯Ù�Ø± Ø§Ù�Ø¨Ù�Ø§Ù�Ø§Øª
+                    تصدير البيانات
                   </button>
                   <button
                     onClick={() => window.print()}
                     className="flex items-center gap-2 px-6 py-3 bg-neutral-950 text-white rounded-xl font-bold"
                   >
                     <Download className="w-4 h-4" />
-                    Ø·Ø¨Ø§Ø¹Ø© A4
+                    طباعة A4
                   </button>
                 </div>
               </div>
@@ -2921,7 +2921,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 <span>{settings.phone || ''}</span>
                 <span>{settings.email || ''}</span>
                 <span>{settings.addressAr || ''}</span>
-                <span>Ø·ÙØ¨Ø¹ ÙÙ�: {new Date().toLocaleString('ar-DZ')}</span>
+                <span>طُبع في: {new Date().toLocaleString('ar-DZ')}</span>
               </div>
             </div>
           </div>
@@ -2933,46 +2933,46 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
           <div className="w-full max-w-4xl bg-neutral-900 border border-neutral-800 rounded-3xl p-6 my-6 shadow-2xl">
             <div className="flex items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="text-xl font-black text-white">ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø­Ø¬Ø² Ø¨Ø§Ù�Ù�Ø§Ù�Ù�</h3>
-                <p className="text-xs text-neutral-500 mt-1">Ø±Ù�Ù� Ø§Ù�Ø­Ø¬Ø²: #{String(bookingEditModal.id || '').slice(-8)}</p>
+                <h3 className="text-xl font-black text-white">تعديل الحجز بالكامل</h3>
+                <p className="text-xs text-neutral-500 mt-1">رقم الحجز: #{String(bookingEditModal.id || '').slice(-8)}</p>
               </div>
               <button onClick={() => setBookingEditModal(null)} className="p-2 bg-neutral-800 rounded-full text-neutral-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto pr-1">
-              <input value={bookingEditModal.groomName || ''} onChange={e => setBookingEditModal({...bookingEditModal, groomName:e.target.value})} placeholder="Ø§Ø³Ù� Ø§Ù�Ø¹Ø±Ù�Ø³" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.brideName || ''} onChange={e => setBookingEditModal({...bookingEditModal, brideName:e.target.value})} placeholder="Ø§Ø³Ù� Ø§Ù�Ø¹Ø±Ù�Ø³" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.phone || ''} onChange={e => setBookingEditModal({...bookingEditModal, phone:e.target.value})} placeholder="Ø±Ù�Ù� Ø§Ù�Ù�Ø§ØªÙ" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input type="email" value={bookingEditModal.email || ''} onChange={e => setBookingEditModal({...bookingEditModal, email:e.target.value})} placeholder="Ø§Ù�Ø¨Ø±Ù�Ø¯ Ø§Ù�Ø¥Ù�Ù�ØªØ±Ù�Ù�Ù�" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.eventType || ''} onChange={e => setBookingEditModal({...bookingEditModal, eventType:e.target.value})} placeholder="Ù�Ù�Ø¹ Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.wilaya || ''} onChange={e => setBookingEditModal({...bookingEditModal, wilaya:e.target.value})} placeholder="Ø§Ù�Ù�Ù�Ø§Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.venue || ''} onChange={e => setBookingEditModal({...bookingEditModal, venue:e.target.value})} placeholder="Ø§Ù�Ù�Ø§Ø¹Ø© / Ø§Ù�Ù�Ù�Ø§Ù�" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.eventTime || ''} onChange={e => setBookingEditModal({...bookingEditModal, eventTime:e.target.value})} placeholder="Ù�Ù�Øª Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.serviceId || ''} onChange={e => setBookingEditModal({...bookingEditModal, serviceId:e.target.value})} placeholder="Ø§Ù�Ø®Ø¯Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input value={bookingEditModal.packageId || ''} onChange={e => setBookingEditModal({...bookingEditModal, packageId:e.target.value})} placeholder="Ø§Ù�Ø¨Ø§Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input type="number" value={bookingEditModal.totalPrice ?? ''} onChange={e => setBookingEditModal({...bookingEditModal, totalPrice:e.target.value === '' ? '' : Number(e.target.value)})} placeholder="Ø§Ù�Ù�Ø¨Ù�Øº Ø§Ù�Ø¥Ø¬Ù�Ø§Ù�Ù� (DA)" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
-              <input type="number" value={bookingEditModal.totalPaid ?? ''} onChange={e => setBookingEditModal({...bookingEditModal, totalPaid:e.target.value === '' ? '' : Number(e.target.value)})} placeholder="Ø§Ù�Ù�Ø¨Ù�Øº Ø§Ù�Ù�Ø¯ÙÙ�Ø¹ (DA)" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.groomName || ''} onChange={e => setBookingEditModal({...bookingEditModal, groomName:e.target.value})} placeholder="اسم العريس" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.brideName || ''} onChange={e => setBookingEditModal({...bookingEditModal, brideName:e.target.value})} placeholder="اسم العروس" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.phone || ''} onChange={e => setBookingEditModal({...bookingEditModal, phone:e.target.value})} placeholder="رقم الهاتف" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input type="email" value={bookingEditModal.email || ''} onChange={e => setBookingEditModal({...bookingEditModal, email:e.target.value})} placeholder="البريد الإلكتروني" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.eventType || ''} onChange={e => setBookingEditModal({...bookingEditModal, eventType:e.target.value})} placeholder="نوع المناسبة" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.wilaya || ''} onChange={e => setBookingEditModal({...bookingEditModal, wilaya:e.target.value})} placeholder="الولاية" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.venue || ''} onChange={e => setBookingEditModal({...bookingEditModal, venue:e.target.value})} placeholder="القاعة / المكان" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.eventTime || ''} onChange={e => setBookingEditModal({...bookingEditModal, eventTime:e.target.value})} placeholder="وقت المناسبة" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.serviceId || ''} onChange={e => setBookingEditModal({...bookingEditModal, serviceId:e.target.value})} placeholder="الخدمة" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input value={bookingEditModal.packageId || ''} onChange={e => setBookingEditModal({...bookingEditModal, packageId:e.target.value})} placeholder="الباقة" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input type="number" value={bookingEditModal.totalPrice ?? ''} onChange={e => setBookingEditModal({...bookingEditModal, totalPrice:e.target.value === '' ? '' : Number(e.target.value)})} placeholder="المبلغ الإجمالي (DA)" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
+              <input type="number" value={bookingEditModal.totalPaid ?? ''} onChange={e => setBookingEditModal({...bookingEditModal, totalPaid:e.target.value === '' ? '' : Number(e.target.value)})} placeholder="المبلغ المدفوع (DA)" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
               <div className="md:col-span-2">
-                <label className="block text-xs text-neutral-400 mb-2">ØªÙ�Ø§Ø±Ù�Ø® Ø§Ù�Ù�Ù�Ø§Ø³Ø¨Ø© â�� ØªØ§Ø±Ù�Ø® ÙÙ� Ù�Ù� Ø³Ø·Ø±</label>
+                <label className="block text-xs text-neutral-400 mb-2">تواريخ المناسبة — تاريخ في كل سطر</label>
                 <textarea rows={4} value={bookingEditModal.eventDates || ''} onChange={e => setBookingEditModal({...bookingEditModal, eventDates:e.target.value})} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" placeholder="2026-09-25&#10;2026-09-26" />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-xs text-neutral-400 mb-2">Ù�Ù�Ø§Ø­Ø¸Ø§Øª</label>
+                <label className="block text-xs text-neutral-400 mb-2">ملاحظات</label>
                 <textarea rows={4} value={bookingEditModal.notes || ''} onChange={e => setBookingEditModal({...bookingEditModal, notes:e.target.value})} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white" />
               </div>
               <select value={bookingEditModal.status || 'new'} onChange={e => setBookingEditModal({...bookingEditModal, status:e.target.value})} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white">
-                <option value="new">Ø¬Ø¯Ù�Ø¯</option><option value="confirmed">Ù�Ø¤Ù�Ø¯</option><option value="processing">Ù�Ù�Ø¯ Ø§Ù�Ù�Ø¹Ø§Ù�Ø¬Ø©</option><option value="completed">Ù�Ù�ØªÙ�Ù�</option><option value="cancelled">Ù�Ù�ØºÙ�</option>
+                <option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="processing">قيد المعالجة</option><option value="completed">مكتمل</option><option value="cancelled">ملغى</option>
               </select>
               <div className="flex items-center gap-3 rounded-xl bg-neutral-950 border border-neutral-800 px-4 py-3 text-xs text-neutral-400">
-                <FileText className="w-4 h-4 text-amber-400" /><span>Ø¨Ø·Ø§Ù�Ø© Ø§Ù�ØªØ¹Ø±Ù�Ù: {bookingEditModal.idCardName || (bookingEditModal.idCardUrl ? 'Ù�Ø±ÙÙ�Ø¹Ø©' : 'ØºÙ�Ø± Ù�Ø±ÙÙ�Ø¹Ø©')} â�� Ù�Ù�Ù Ø§Ù�Ø¨Ø·Ø§Ù�Ø© Ù�Ø§ Ù�ØªØºÙ�Ø± Ù�Ù� Ù�Ø°Ø§ Ø§Ù�Ù�Ù�Ù�Ø°Ø¬.</span>
+                <FileText className="w-4 h-4 text-amber-400" /><span>بطاقة التعريف: {bookingEditModal.idCardName || (bookingEditModal.idCardUrl ? 'مرفوعة' : 'غير مرفوعة')} — ملف البطاقة لا يتغير في هذا النموذج.</span>
               </div>
             </div>
             <div className="flex flex-wrap justify-end gap-3 mt-6 pt-5 border-t border-neutral-800">
-              <button onClick={() => setBookingEditModal(null)} className="px-5 py-3 bg-neutral-800 text-white rounded-xl font-bold">Ø¥Ù�ØºØ§Ø¡</button>
+              <button onClick={() => setBookingEditModal(null)} className="px-5 py-3 bg-neutral-800 text-white rounded-xl font-bold">إلغاء</button>
               <button disabled={bookingEditSaving} onClick={async () => {
-                if (!bookingEditModal.groomName?.trim()) { alert('Ø§Ø³Ù� Ø§Ù�Ø¹Ø±Ù�Ø³ Ù�Ø·Ù�Ù�Ø¨.'); return; }
-                if (!bookingEditModal.phone?.trim()) { alert('Ø±Ù�Ù� Ø§Ù�Ù�Ø§ØªÙ Ù�Ø·Ù�Ù�Ø¨.'); return; }
+                if (!bookingEditModal.groomName?.trim()) { alert('اسم العريس مطلوب.'); return; }
+                if (!bookingEditModal.phone?.trim()) { alert('رقم الهاتف مطلوب.'); return; }
                 const dates = String(bookingEditModal.eventDates || '').split(/[,\n]+/).map((x:string) => x.trim()).filter(Boolean);
-                if (new Set(dates).size !== dates.length) { alert('Ù�Ù�Ø¬Ø¯ ØªØ§Ø±Ù�Ø® Ù�Ù�Ø±Ø± ÙÙ� Ø§Ù�Ø­Ø¬Ø².'); return; }
+                if (new Set(dates).size !== dates.length) { alert('يوجد تاريخ مكرر في الحجز.'); return; }
                 try {
                   setBookingEditSaving(true);
                   const { eventDates, ...rest } = bookingEditModal;
@@ -2981,14 +2981,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   delete payload.createdAt;
                   await updateBooking(bookingEditModal.id, payload);
                   setBookingEditModal(null);
-                  alert('ØªÙ� Ø­ÙØ¸ ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø­Ø¬Ø² Ø¨Ù�Ø¬Ø§Ø­.');
+                  alert('تم حفظ تعديل الحجز بنجاح.');
                 } catch (error) {
-                  alert(error instanceof Error ? error.message : 'ØªØ¹Ø°Ø± Ø­ÙØ¸ ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø­Ø¬Ø².');
+                  alert(error instanceof Error ? error.message : 'تعذر حفظ تعديل الحجز.');
                 } finally {
                   setBookingEditSaving(false);
                 }
               }} className="px-6 py-3 bg-amber-500 text-neutral-950 rounded-xl font-black disabled:opacity-50">
-                {bookingEditSaving ? 'Ø¬Ø§Ø±Ù Ø§Ù�Ø­ÙØ¸...' : 'Ø­ÙØ¸ Ø¬Ù�Ù�Ø¹ Ø§Ù�ØªØ¹Ø¯Ù�Ù�Ø§Øª'}
+                {bookingEditSaving ? 'جارٍ الحفظ...' : 'حفظ جميع التعديلات'}
               </button>
             </div>
           </div>
@@ -3004,8 +3004,8 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <h3 className="text-xl font-bold text-white">
                 {serviceModal.id
-                  ? 'ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø®Ø¯Ù�Ø©'
-                  : 'Ø¥Ø¶Ø§ÙØ© Ø®Ø¯Ù�Ø©'}
+                  ? 'تعديل الخدمة'
+                  : 'إضافة خدمة'}
               </h3>
 
               <button
@@ -3020,7 +3020,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             <div className="space-y-4">
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø®Ø¯Ù�Ø© Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©"
+                placeholder="اسم الخدمة بالعربية"
                 value={serviceModal.titleAr || ''}
                 onChange={e =>
                   setServiceModal({
@@ -3032,7 +3032,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø®Ø¯Ù�Ø© Ø¨Ø§Ù�ÙØ±Ù�Ø³Ù�Ø©"
+                placeholder="اسم الخدمة بالفرنسية"
                 value={serviceModal.titleFr || ''}
                 onChange={e =>
                   setServiceModal({
@@ -3044,7 +3044,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø®Ø¯Ù�Ø© Ø¨Ø§Ù�Ø¥Ù�Ø¬Ù�Ù�Ø²Ù�Ø©"
+                placeholder="اسم الخدمة بالإنجليزية"
                 value={serviceModal.titleEn || ''}
                 onChange={e =>
                   setServiceModal({
@@ -3056,7 +3056,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <textarea
-                placeholder="Ù�ØµÙ Ø§Ù�Ø®Ø¯Ù�Ø©"
+                placeholder="وصف الخدمة"
                 value={serviceModal.descriptionAr || ''}
                 onChange={e =>
                   setServiceModal({
@@ -3070,7 +3070,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <input
                 type="number"
-                placeholder="Ø§Ù�Ø³Ø¹Ø±"
+                placeholder="السعر"
                 value={serviceModal.price ?? ''}
                 onChange={e =>
                   setServiceModal({
@@ -3084,12 +3084,12 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-bold text-white">ØµÙ�Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø©</div>
-                    <div className="text-xs text-neutral-500 mt-1">Ø§Ø±ÙØ¹ Ø§Ù�ØµÙ�Ø±Ø© Ù�Ø¨Ø§Ø´Ø±Ø© Ù�Ù� Ø§Ù�Ø­Ø§Ø³Ù�Ø¨ â�� JPG / PNG / WEBPØ� Ø­ØªÙ� 10 MB.</div>
+                    <div className="text-sm font-bold text-white">صورة الخدمة</div>
+                    <div className="text-xs text-neutral-500 mt-1">ارفع الصورة مباشرة من الحاسوب — JPG / PNG / WEBP، حتى 10 MB.</div>
                   </div>
                   <label className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${serviceUploading ? 'bg-neutral-700 text-neutral-400 pointer-events-none' : 'bg-amber-500 text-neutral-950'}`}>
                     <Upload className="w-4 h-4" />
-                    {serviceUploading ? 'Ø¬Ø§Ø±Ù� Ø§Ù�Ø±ÙØ¹...' : 'Ø§Ø®ØªÙ�Ø§Ø± ØµÙ�Ø±Ø©'}
+                    {serviceUploading ? 'جاري الرفع...' : 'اختيار صورة'}
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
@@ -3106,20 +3106,20 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
                 {serviceModal.image && (
                   <div className="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900">
-                    <img src={serviceModal.image} alt={serviceModal.titleAr || 'ØµÙ�Ø±Ø© Ø§Ù�Ø®Ø¯Ù�Ø©'} className="w-full h-48 object-cover" />
+                    <img src={serviceModal.image} alt={serviceModal.titleAr || 'صورة الخدمة'} className="w-full h-48 object-cover" />
                     <button
                       type="button"
                       onClick={() => setServiceModal({ ...serviceModal, image: '', imagePath: '', imageName: '' })}
                       className="absolute top-3 right-3 px-3 py-2 rounded-lg bg-red-500/90 text-white text-xs font-bold"
                     >
-                      Ø­Ø°Ù Ø§Ù�ØµÙ�Ø±Ø©
+                      حذف الصورة
                     </button>
                   </div>
                 )}
 
                 {!serviceModal.image && (
                   <div className="rounded-xl border border-dashed border-neutral-700 py-8 text-center text-neutral-500 text-sm">
-                    Ù�Ù� Ù�ØªÙ� Ø§Ø®ØªÙ�Ø§Ø± ØµÙ�Ø±Ø© Ø¨Ø¹Ø¯.
+                    لم يتم اختيار صورة بعد.
                   </div>
                 )}
               </div>
@@ -3132,13 +3132,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 onClick={() => setServiceModal(null)}
                 className="px-5 py-2.5 bg-neutral-800 text-white rounded-xl text-sm"
               >
-                Ø¥Ù�ØºØ§Ø¡
+                إلغاء
               </button>
 
               <button
                 onClick={async () => {
                   if (!serviceModal.titleAr) {
-                    alert('Ù�Ø±Ø¬Ù� Ø¥Ø¯Ø®Ø§Ù� Ø§Ø³Ù� Ø§Ù�Ø®Ø¯Ù�Ø©.');
+                    alert('يرجى إدخال اسم الخدمة.');
                     return;
                   }
                   if (serviceUploading) return;
@@ -3152,13 +3152,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     setServiceModal(null);
                   } catch (error) {
                     console.error('Service save error:', error);
-                    alert('ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù�Ø®Ø¯Ù�Ø©. ØªØ­Ù�Ù� Ù�Ù� Ø§ØªØµØ§Ù� Firebase Ø«Ù� Ø£Ø¹Ø¯ Ø§Ù�Ù�Ø­Ø§Ù�Ù�Ø©.');
+                    alert('تعذر حفظ الخدمة. تحقق من اتصال Firebase ثم أعد المحاولة.');
                   }
                 }}
                 disabled={serviceUploading}
                 className="px-6 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-sm font-bold disabled:opacity-50"
               >
-                Ø­ÙØ¸ Ø§Ù�Ø®Ø¯Ù�Ø©
+                حفظ الخدمة
               </button>
 
             </div>
@@ -3176,8 +3176,8 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <h3 className="text-xl font-bold text-white">
                 {packageModal.id
-                  ? 'ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø¨Ø§Ù�Ø©'
-                  : 'Ø¥Ø¶Ø§ÙØ© Ø¨Ø§Ù�Ø©'}
+                  ? 'تعديل الباقة'
+                  : 'إضافة باقة'}
               </h3>
 
               <button
@@ -3192,7 +3192,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             <div className="space-y-4">
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø¨Ø§Ù�Ø© Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©"
+                placeholder="اسم الباقة بالعربية"
                 value={packageModal.nameAr || ''}
                 onChange={e =>
                   setPackageModal({
@@ -3204,7 +3204,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø¨Ø§Ù�Ø© Ø¨Ø§Ù�ÙØ±Ù�Ø³Ù�Ø©"
+                placeholder="اسم الباقة بالفرنسية"
                 value={packageModal.nameFr || ''}
                 onChange={e =>
                   setPackageModal({
@@ -3216,7 +3216,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ø³Ù� Ø§Ù�Ø¨Ø§Ù�Ø© Ø¨Ø§Ù�Ø¥Ù�Ø¬Ù�Ù�Ø²Ù�Ø©"
+                placeholder="اسم الباقة بالإنجليزية"
                 value={packageModal.nameEn || ''}
                 onChange={e =>
                   setPackageModal({
@@ -3228,7 +3228,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <textarea
-                placeholder="Ù�ØµÙ Ø§Ù�Ø¨Ø§Ù�Ø©"
+                placeholder="وصف الباقة"
                 value={packageModal.descriptionAr || ''}
                 onChange={e =>
                   setPackageModal({
@@ -3242,7 +3242,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <input
                 type="number"
-                placeholder="Ø§Ù�Ø³Ø¹Ø±"
+                placeholder="السعر"
                 value={packageModal.price ?? ''}
                 onChange={e =>
                   setPackageModal({
@@ -3254,7 +3254,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <textarea
-                placeholder="Ù�Ù�Ù�Ø²Ø§Øª Ø§Ù�Ø¨Ø§Ù�Ø© - Ù�Ù� Ù�Ù�Ø²Ø© ÙÙ� Ø³Ø·Ø±"
+                placeholder="مميزات الباقة - كل ميزة في سطر"
                 value={
                   Array.isArray(packageModal.features)
                     ? packageModal.features.join('\n')
@@ -3281,14 +3281,14 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 onClick={() => setPackageModal(null)}
                 className="px-5 py-2.5 bg-neutral-800 text-white rounded-xl text-sm"
               >
-                Ø¥Ù�ØºØ§Ø¡
+                إلغاء
               </button>
 
               <button
                 onClick={() => {
 
                   if (!packageModal.nameAr) {
-                    alert('Ù�Ø±Ø¬Ù� Ø¥Ø¯Ø®Ø§Ù� Ø§Ø³Ù� Ø§Ù�Ø¨Ø§Ù�Ø©.');
+                    alert('يرجى إدخال اسم الباقة.');
                     return;
                   }
 
@@ -3306,7 +3306,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 }}
                 className="px-6 py-2.5 bg-amber-500 text-neutral-950 rounded-xl text-sm font-bold"
               >
-                Ø­ÙØ¸ Ø§Ù�Ø¨Ø§Ù�Ø©
+                حفظ الباقة
               </button>
 
             </div>
@@ -3319,17 +3319,17 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       {testimonialModal && (
         <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-2xl bg-neutral-900 border border-neutral-800 rounded-3xl p-6 my-8">
-            <div className="flex justify-between items-center mb-5"><h3 className="text-xl font-black text-white">{testimonialModal.id?'ØªØ¹Ø¯Ù�Ù� Ø±Ø£Ù� Ø§Ù�Ø¹Ù�Ù�Ù�':'Ø¥Ø¶Ø§ÙØ© Ø±Ø£Ù� Ø¹Ù�Ù�Ù�'}</h3><button onClick={()=>setTestimonialModal(null)} className="p-2 bg-neutral-800 rounded-full"><X className="w-5 h-5"/></button></div>
+            <div className="flex justify-between items-center mb-5"><h3 className="text-xl font-black text-white">{testimonialModal.id?'تعديل رأي العميل':'إضافة رأي عميل'}</h3><button onClick={()=>setTestimonialModal(null)} className="p-2 bg-neutral-800 rounded-full"><X className="w-5 h-5"/></button></div>
             <div className="space-y-3">
-              <input value={testimonialModal.clientName||''} onChange={e=>setTestimonialModal({...testimonialModal,clientName:e.target.value})} placeholder="Ø§Ø³Ù� Ø§Ù�Ø¹Ù�Ù�Ù�" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <input type="number" min="1" max="5" value={testimonialModal.rating??5} onChange={e=>setTestimonialModal({...testimonialModal,rating:Number(e.target.value)})} placeholder="Ø§Ù�ØªÙ�Ù�Ù�Ù� Ù�Ù� 5" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <textarea value={testimonialModal.commentAr||''} onChange={e=>setTestimonialModal({...testimonialModal,commentAr:e.target.value})} placeholder="Ø±Ø£Ù� Ø§Ù�Ø¹Ù�Ù�Ù� Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©" rows={4} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <input value={testimonialModal.clientName||''} onChange={e=>setTestimonialModal({...testimonialModal,clientName:e.target.value})} placeholder="اسم العميل" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <input type="number" min="1" max="5" value={testimonialModal.rating??5} onChange={e=>setTestimonialModal({...testimonialModal,rating:Number(e.target.value)})} placeholder="التقييم من 5" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <textarea value={testimonialModal.commentAr||''} onChange={e=>setTestimonialModal({...testimonialModal,commentAr:e.target.value})} placeholder="رأي العميل بالعربية" rows={4} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
               <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-neutral-950 text-xs font-bold cursor-pointer"><Upload className="w-4 h-4"/>{testimonialUploading?'Ø¬Ø§Ø±Ù� Ø§Ù�Ø±ÙØ¹...':'Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ù�Ù�Ù�'}<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={testimonialUploading} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadTestimonialImage(f);e.currentTarget.value='';}}/></label>
-                {testimonialModal.image&&<div className="relative mt-3 rounded-xl overflow-hidden"><img src={testimonialModal.image} className="w-full h-48 object-cover" alt="ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ù�Ù�Ù�"/><button type="button" onClick={()=>setTestimonialModal({...testimonialModal,image:'',imagePath:'',imageName:''})} className="absolute top-2 right-2 bg-red-500 text-white rounded-lg px-3 py-2 text-xs">Ø­Ø°Ù</button></div>}
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-neutral-950 text-xs font-bold cursor-pointer"><Upload className="w-4 h-4"/>{testimonialUploading?'جاري الرفع...':'رفع صورة العميل'}<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={testimonialUploading} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadTestimonialImage(f);e.currentTarget.value='';}}/></label>
+                {testimonialModal.image&&<div className="relative mt-3 rounded-xl overflow-hidden"><img src={testimonialModal.image} className="w-full h-48 object-cover" alt="صورة العميل"/><button type="button" onClick={()=>setTestimonialModal({...testimonialModal,image:'',imagePath:'',imageName:''})} className="absolute top-2 right-2 bg-red-500 text-white rounded-lg px-3 py-2 text-xs">حذف</button></div>}
               </div>
-              <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={testimonialModal.approved!==false} onChange={e=>setTestimonialModal({...testimonialModal,approved:e.target.checked})}/> Ø§Ø¹ØªÙ�Ø§Ø¯ Ø§Ù�Ø±Ø£Ù� Ù�Ø¹Ø±Ø¶Ù�</label>
-              <div className="flex gap-2 pt-2"><button disabled={testimonialUploading} onClick={async()=>{if(!testimonialModal.clientName||!testimonialModal.commentAr)return alert('Ø£Ø¯Ø®Ù� Ø§Ø³Ù� Ø§Ù�Ø¹Ù�Ù�Ù� Ù�Ø§Ù�Ø±Ø£Ù�.');try{if(testimonialModal.id) await updateTestimonial(testimonialModal.id,testimonialModal);else await addTestimonial(testimonialModal);setTestimonialModal(null);}catch(e){alert('ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø±Ø£Ù� Ø§Ù�Ø¹Ù�Ù�Ù�.');}}} className="flex-1 py-3 bg-amber-500 text-neutral-950 rounded-xl font-black">Ø­ÙØ¸</button><button onClick={()=>setTestimonialModal(null)} className="px-5 bg-neutral-800 rounded-xl">Ø¥Ù�ØºØ§Ø¡</button></div>
+              <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={testimonialModal.approved!==false} onChange={e=>setTestimonialModal({...testimonialModal,approved:e.target.checked})}/> اعتماد الرأي لعرضه</label>
+              <div className="flex gap-2 pt-2"><button disabled={testimonialUploading} onClick={async()=>{if(!testimonialModal.clientName||!testimonialModal.commentAr)return alert('أدخل اسم العميل والرأي.');try{if(testimonialModal.id) await updateTestimonial(testimonialModal.id,testimonialModal);else await addTestimonial(testimonialModal);setTestimonialModal(null);}catch(e){alert('تعذر حفظ رأي العميل.');}}} className="flex-1 py-3 bg-amber-500 text-neutral-950 rounded-xl font-black">حفظ</button><button onClick={()=>setTestimonialModal(null)} className="px-5 bg-neutral-800 rounded-xl">إلغاء</button></div>
             </div>
           </div>
         </div>
@@ -3338,16 +3338,16 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
       {offerModal && (
         <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-2xl bg-neutral-900 border border-neutral-800 rounded-3xl p-6 my-8">
-            <div className="flex justify-between items-center mb-5"><h3 className="text-xl font-black text-white">{offerModal.id?'ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø¹Ø±Ø¶':'Ø¥Ø¶Ø§ÙØ© Ø¹Ø±Ø¶'}</h3><button onClick={()=>setOfferModal(null)} className="p-2 bg-neutral-800 rounded-full"><X className="w-5 h-5"/></button></div>
+            <div className="flex justify-between items-center mb-5"><h3 className="text-xl font-black text-white">{offerModal.id?'تعديل العرض':'إضافة عرض'}</h3><button onClick={()=>setOfferModal(null)} className="p-2 bg-neutral-800 rounded-full"><X className="w-5 h-5"/></button></div>
             <div className="space-y-3">
-              <input value={offerModal.titleAr||''} onChange={e=>setOfferModal({...offerModal,titleAr:e.target.value})} placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ø±Ø¶ Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <input value={offerModal.titleFr||''} onChange={e=>setOfferModal({...offerModal,titleFr:e.target.value})} placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ø±Ø¶ Ø¨Ø§Ù�ÙØ±Ù�Ø³Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <input value={offerModal.titleEn||''} onChange={e=>setOfferModal({...offerModal,titleEn:e.target.value})} placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ø±Ø¶ Ø¨Ø§Ù�Ø¥Ù�Ø¬Ù�Ù�Ø²Ù�Ø©" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <textarea value={offerModal.descAr||''} onChange={e=>setOfferModal({...offerModal,descAr:e.target.value})} placeholder="Ù�ØµÙ Ø§Ù�Ø¹Ø±Ø¶" rows={3} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
-              <div className="grid grid-cols-2 gap-3"><input value={offerModal.oldPrice||''} onChange={e=>setOfferModal({...offerModal,oldPrice:e.target.value})} placeholder="Ø§Ù�Ø³Ø¹Ø± Ø§Ù�Ù�Ø¯Ù�Ù�" className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/><input value={offerModal.newPrice||''} onChange={e=>setOfferModal({...offerModal,newPrice:e.target.value})} placeholder="Ø§Ù�Ø³Ø¹Ø± Ø§Ù�Ø¬Ø¯Ù�Ø¯" className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/></div>
-              <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4"><label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-neutral-950 text-xs font-bold cursor-pointer"><Upload className="w-4 h-4"/>{offerUploading?'Ø¬Ø§Ø±Ù� Ø§Ù�Ø±ÙØ¹...':'Ø±ÙØ¹ ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ø±Ø¶'}<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={offerUploading} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadOfferImage(f);e.currentTarget.value='';}}/></label>{offerModal.image&&<div className="relative mt-3 rounded-xl overflow-hidden"><img src={offerModal.image} className="w-full h-48 object-cover" alt="ØµÙ�Ø±Ø© Ø§Ù�Ø¹Ø±Ø¶"/><button type="button" onClick={()=>setOfferModal({...offerModal,image:'',imagePath:'',imageName:''})} className="absolute top-2 right-2 bg-red-500 text-white rounded-lg px-3 py-2 text-xs">Ø­Ø°Ù</button></div>}</div>
-              <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={offerModal.active!==false} onChange={e=>setOfferModal({...offerModal,active:e.target.checked})}/> Ø§Ù�Ø¹Ø±Ø¶ Ù�Ø´Ø·</label>
-              <div className="flex gap-2 pt-2"><button disabled={offerUploading} onClick={async()=>{if(!offerModal.titleAr)return alert('Ø£Ø¯Ø®Ù� Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ø±Ø¶.');try{if(offerModal.id) await updateOffer(offerModal.id,offerModal);else await addOffer(offerModal);setOfferModal(null);}catch(e){alert('ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù�Ø¹Ø±Ø¶.');}}} className="flex-1 py-3 bg-amber-500 text-neutral-950 rounded-xl font-black">Ø­ÙØ¸</button><button onClick={()=>setOfferModal(null)} className="px-5 bg-neutral-800 rounded-xl">Ø¥Ù�ØºØ§Ø¡</button></div>
+              <input value={offerModal.titleAr||''} onChange={e=>setOfferModal({...offerModal,titleAr:e.target.value})} placeholder="عنوان العرض بالعربية" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <input value={offerModal.titleFr||''} onChange={e=>setOfferModal({...offerModal,titleFr:e.target.value})} placeholder="عنوان العرض بالفرنسية" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <input value={offerModal.titleEn||''} onChange={e=>setOfferModal({...offerModal,titleEn:e.target.value})} placeholder="عنوان العرض بالإنجليزية" className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <textarea value={offerModal.descAr||''} onChange={e=>setOfferModal({...offerModal,descAr:e.target.value})} placeholder="وصف العرض" rows={3} className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/>
+              <div className="grid grid-cols-2 gap-3"><input value={offerModal.oldPrice||''} onChange={e=>setOfferModal({...offerModal,oldPrice:e.target.value})} placeholder="السعر القديم" className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/><input value={offerModal.newPrice||''} onChange={e=>setOfferModal({...offerModal,newPrice:e.target.value})} placeholder="السعر الجديد" className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"/></div>
+              <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4"><label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-neutral-950 text-xs font-bold cursor-pointer"><Upload className="w-4 h-4"/>{offerUploading?'جاري الرفع...':'رفع صورة العرض'}<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={offerUploading} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadOfferImage(f);e.currentTarget.value='';}}/></label>{offerModal.image&&<div className="relative mt-3 rounded-xl overflow-hidden"><img src={offerModal.image} className="w-full h-48 object-cover" alt="صورة العرض"/><button type="button" onClick={()=>setOfferModal({...offerModal,image:'',imagePath:'',imageName:''})} className="absolute top-2 right-2 bg-red-500 text-white rounded-lg px-3 py-2 text-xs">حذف</button></div>}</div>
+              <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={offerModal.active!==false} onChange={e=>setOfferModal({...offerModal,active:e.target.checked})}/> العرض نشط</label>
+              <div className="flex gap-2 pt-2"><button disabled={offerUploading} onClick={async()=>{if(!offerModal.titleAr)return alert('أدخل عنوان العرض.');try{if(offerModal.id) await updateOffer(offerModal.id,offerModal);else await addOffer(offerModal);setOfferModal(null);}catch(e){alert('تعذر حفظ العرض.');}}} className="flex-1 py-3 bg-amber-500 text-neutral-950 rounded-xl font-black">حفظ</button><button onClick={()=>setOfferModal(null)} className="px-5 bg-neutral-800 rounded-xl">إلغاء</button></div>
             </div>
           </div>
         </div>
@@ -3364,8 +3364,8 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
 
               <h3 className="text-xl font-bold text-white">
                 {portfolioModal.id
-                  ? 'ØªØ¹Ø¯Ù�Ù� Ø§Ù�Ø¹Ù�Ù�'
-                  : 'Ø¥Ø¶Ø§ÙØ© Ø¹Ù�Ù�'}
+                  ? 'تعديل العمل'
+                  : 'إضافة عمل'}
               </h3>
 
               <button
@@ -3380,7 +3380,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
               <input
-                placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ù�Ù� Ø¨Ø§Ù�Ø¹Ø±Ø¨Ù�Ø©"
+                placeholder="عنوان العمل بالعربية"
                 value={portfolioModal.titleAr || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3392,7 +3392,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ù�Ù� Ø¨Ø§Ù�ÙØ±Ù�Ø³Ù�Ø©"
+                placeholder="عنوان العمل بالفرنسية"
                 value={portfolioModal.titleFr || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3404,7 +3404,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ù�Ù� Ø¨Ø§Ù�Ø¥Ù�Ø¬Ù�Ù�Ø²Ù�Ø©"
+                placeholder="عنوان العمل بالإنجليزية"
                 value={portfolioModal.titleEn || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3416,7 +3416,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø£Ø³Ù�Ø§Ø¡ Ø§Ù�Ø¹Ø±Ù�Ø³Ù�Ù�"
+                placeholder="أسماء العروسين"
                 value={portfolioModal.coupleNames || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3428,7 +3428,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ù�ØªØ§Ø±Ù�Ø®"
+                placeholder="التاريخ"
                 value={portfolioModal.date || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3440,7 +3440,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               />
 
               <input
-                placeholder="Ø§Ù�Ù�Ù�Ø§Ù�"
+                placeholder="المكان"
                 value={portfolioModal.location || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3461,30 +3461,30 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 }
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white"
               >
-                <option value="weddings">Ø£Ø¹Ø±Ø§Ø³</option>
-                <option value="graduations">ØªØ®Ø±Ø¬</option>
-                <option value="events">Ù�Ù�Ø§Ø³Ø¨Ø§Øª</option>
-                <option value="fashion">Ø£Ø²Ù�Ø§Ø¡</option>
-                <option value="other">Ø£Ø®Ø±Ù�</option>
+                <option value="weddings">أعراس</option>
+                <option value="graduations">تخرج</option>
+                <option value="events">مناسبات</option>
+                <option value="fashion">أزياء</option>
+                <option value="other">أخرى</option>
               </select>
 
               <div className="md:col-span-2 space-y-3">
                 <label className="flex items-center gap-3 w-full cursor-pointer bg-neutral-950 border border-dashed border-amber-500/40 rounded-xl px-4 py-4">
                   <FileImage className="w-5 h-5 text-amber-400" />
-                  <div className="flex-1"><div className="text-sm text-white font-semibold">Ø±ÙØ¹ ØµÙ�Ø± Ù�Ù� Ø§Ù�Ø­Ø§Ø³Ù�Ø¨</div><div className="text-xs text-neutral-500">JPG / PNG / WEBP â�� Ø¹Ø¯Ø© ØµÙ�Ø± Ù�Ø³Ù�Ù�Ø­Ø©</div></div>
+                  <div className="flex-1"><div className="text-sm text-white font-semibold">رفع صور من الحاسوب</div><div className="text-xs text-neutral-500">JPG / PNG / WEBP — عدة صور مسموحة</div></div>
                   <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" disabled={portfolioUploading} onChange={async e => {
                     const files = Array.from(e.target.files || []); if (!files.length) return;
                     try { setPortfolioUploading(true); const urls = await uploadPortfolioImages(files); setPortfolioModal((m:any) => ({...m, image: m?.image || urls[0] || '', images: [...(Array.isArray(m?.images) ? m.images : []), ...urls]})); }
-                    catch(error){ alert(error instanceof Error ? error.message : 'ÙØ´Ù� Ø±ÙØ¹ Ø§Ù�ØµÙ�Ø±.'); }
+                    catch(error){ alert(error instanceof Error ? error.message : 'فشل رفع الصور.'); }
                     finally { setPortfolioUploading(false); e.target.value=''; }
                   }} />
                 </label>
-                {portfolioUploading && <div className="text-xs text-amber-400">Ø¬Ø§Ø±Ù Ø±ÙØ¹ Ø§Ù�ØµÙ�Ø±...</div>}
+                {portfolioUploading && <div className="text-xs text-amber-400">جارٍ رفع الصور...</div>}
                 {Array.isArray(portfolioModal.images) && portfolioModal.images.length > 0 && <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{portfolioModal.images.map((url:string,i:number)=><div key={url+i} className="relative aspect-square rounded-xl overflow-hidden"><img src={url} className="w-full h-full object-cover" /><button type="button" onClick={()=>{const images=portfolioModal.images.filter((_:string,n:number)=>n!==i);setPortfolioModal({...portfolioModal,images,image:images[0]||''})}} className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full"><X className="w-3 h-3"/></button></div>)}</div>}
               </div>
 
               <textarea
-                placeholder="Ù�ØµÙ Ø§Ù�Ø¹Ù�Ù�"
+                placeholder="وصف العمل"
                 value={portfolioModal.descriptionAr || ''}
                 onChange={e =>
                   setPortfolioModal({
@@ -3515,7 +3515,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                   htmlFor="portfolioVisibleModal"
                   className="text-sm text-neutral-200"
                 >
-                  Ø¹Ø±Ø¶ Ø§Ù�Ø¹Ù�Ù� ÙÙ� Ø§Ù�Ù�Ø¹Ø±Ø¶ Ø§Ù�Ø¹Ø§Ù�
+                  عرض العمل في المعرض العام
                 </label>
 
               </div>
@@ -3528,7 +3528,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 onClick={() => setPortfolioModal(null)}
                 className="px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-sm"
               >
-                Ø¥Ù�ØºØ§Ø¡
+                إلغاء
               </button>
 
               <button
@@ -3545,7 +3545,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                     )
                   ) {
                     alert(
-                      'Ù�Ø±Ø¬Ù� Ø¥Ø¯Ø®Ø§Ù� Ø¹Ù�Ù�Ø§Ù� Ø§Ù�Ø¹Ù�Ù� Ù�ØµÙ�Ø±Ø© Ù�Ø§Ø­Ø¯Ø© Ø¹Ù�Ù� Ø§Ù�Ø£Ù�Ù�.'
+                      'يرجى إدخال عنوان العمل وصورة واحدة على الأقل.'
                     );
                     return;
                   }
@@ -3590,7 +3590,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
                 }}
                 className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-sm font-bold"
               >
-                Ø­ÙØ¸ Ø§Ù�Ø¹Ù�Ù�
+                حفظ العمل
               </button>
 
             </div>

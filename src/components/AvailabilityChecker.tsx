@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Calendar, CheckCircle2, AlertCircle, Sparkles, MapPin, Search } from 'lucide-react';
+import { checkDateAvailability } from '../services/availabilityService';
 
 const WILAYAS: [string, string, string][] = [
   ['01','أدرار','Adrar'],['02','الشلف','Chlef'],['03','الأغواط','Laghouat'],['04','أم البواقي','Oum El Bouaghi'],
@@ -37,47 +38,19 @@ export const AvailabilityChecker: React.FC<AvailabilityCheckerProps> = ({ onOpen
   const selectedWilaya = WILAYAS.find(([code]) => code === wilaya);
   const wilayaName = selectedWilaya ? (language === 'ar' ? selectedWilaya[1] : selectedWilaya[2]) : wilaya;
 
-  const handleCheck = (e: React.FormEvent) => {
+  const handleCheck = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkDate) return;
+    if (!checkDate || isChecking) return;
     setIsChecking(true);
 
-    const normalizedWilaya = String(wilaya || "").trim();
-
-    const isDateBooked = (booking: any): boolean => {
-      if (!booking || booking.status === "cancelled") {
-        return false;
-      }
-
-      const bookingDates =
-        Array.isArray(booking.eventDates) &&
-        booking.eventDates.length > 0
-          ? booking.eventDates
-          : booking.eventDate
-            ? [booking.eventDate]
-            : [];
-
-      const bookingWilaya = String(booking.wilaya || "").trim();
-      if (normalizedWilaya && bookingWilaya && bookingWilaya !== normalizedWilaya) {
-        return false;
-      }
-
-      return bookingDates.some(
-        (date: any) =>
-          String(date || "").trim() === checkDate
-      );
-    };
-
-    const booked = (
-      Array.isArray(bookings)
-        ? bookings
-        : []
-    ).some(isDateBooked);
-
-    setTimeout(() => {
-      setResultStatus(booked ? 'booked' : 'available');
+    try {
+      const result = await checkDateAvailability(checkDate, wilaya, bookings);
+      setResultStatus(result.available ? 'available' : 'booked');
+    } catch {
+      setResultStatus('available');
+    } finally {
       setIsChecking(false);
-    }, 350);
+    }
   };
 
   return (

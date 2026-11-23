@@ -64,6 +64,10 @@ import {
 
 import { db, auth } from "../firebase";
 import { uploadImageToIbraR2 } from "../r2Upload";
+import {
+  submitAtomicBooking,
+  releaseAvailabilityForBooking,
+} from "../services/availabilityService";
 
 interface AppContextType {
   language: Language;
@@ -104,6 +108,7 @@ interface AppContextType {
   addEventReview: (eventId: string, review: Omit<EventReviewItem, 'id' | 'date'>) => void;
 
   currentUser: AdminUser | null;
+  adminClaimVerified: boolean;
   authError: string | null;
   clearAuthError: () => void;
 
@@ -413,17 +418,11 @@ export const AppProvider: React.FC<{
   });
 
   // =========================================================
-  // Current User
+  // Current User (Strictly driven by Firebase Auth state)
   // =========================================================
 
-  const [currentUser, setCurrentUser] =
-    useState<AdminUser | null>(() => {
-      try {
-        const saved = localStorage.getItem("ibra_admin_session");
-        if (saved) return JSON.parse(saved);
-      } catch {}
-      return null;
-    });
+  const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
+  const [adminClaimVerified, setAdminClaimVerified] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   // =========================================================
@@ -581,37 +580,66 @@ export const AppProvider: React.FC<{
   };
 
   // =========================================================
-  // Firebase Authentication
+  // Firebase Authentication (Hardened: Zero localStorage bypass)
   // =========================================================
 
-  const login = async (
+  const ADMIN_OWNER_EMAIL = "admin@ibraprod.online";
+  const REQUIRE_ADMIN_CLAIM =
+    String(
+      ((import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_REQUIRE_ADMIN_CLAIM) || "false"
+    ).toLowerCase() === "true";
+
+  const authenticateOwnerWithFirebase = async (
     email: string,
     pass: string
   ): Promise<boolean> => {
     setAuthError(null);
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail !== ADMIN_OWNER_EMAIL) {
+      setAuthError("هذا الحساب غير مخول للوصول إلى لوحة الإدارة. الدخول مسموح فقط للمالك الرسمي.");
+      return false;
+    }
+
     try {
       const credential = await signInWithEmailAndPassword(
         auth,
-        email.trim(),
+        ADMIN_OWNER_EMAIL,
         pass
       );
 
       const signedInEmail = (credential.user.email || "").trim().toLowerCase();
-      if (signedInEmail !== "admin@ibraprod.online") {
+      if (signedInEmail !== ADMIN_OWNER_EMAIL) {
         await signOut(auth);
         setAuthError("هذا الحساب غير مخول للوصول إلى لوحة الإدارة. الدخول مسموح فقط للمالك الرسمي.");
         return false;
       }
 
+      const tokenResult = await credential.user.getIdTokenResult(true);
+      const hasAdminClaim = tokenResult.claims?.admin === true;
+      setAdminClaimVerified(hasAdminClaim);
+
+      if (REQUIRE_ADMIN_CLAIM && !hasAdminClaim) {
+        await signOut(auth);
+        setCurrentUser(null);
+        setAuthError(
+          "حساب الإدارة لم يحصل بعد على صلاحية Custom Claim (admin: true). يرجى تشغيل scripts/set-admin-claims.mjs أولاً."
+        );
+        return false;
+      }
+
+      if (!hasAdminClaim) {
+        console.warn(
+          "Admin Custom Claim (admin: true) is not yet present on owner token. Run scripts/set-admin-claims.mjs before deploying strict Firestore rules."
+        );
+      }
+
       setAuthError(null);
+      logActivity("تسجيل دخول المالك بنجاح عبر Firebase Authentication", "settings");
       return true;
     } catch (error: any) {
-      console.error(
-        "Firebase login error:",
-        error
-      );
+      console.error("Firebase login error:", error);
 
-      let msg = "بيانات الدخول غير صحيحة. يرجى التحقق من البريد وكلمة المرور.";
+      let msg = "بيانات الدخول غير صحيحة. يرجى التحقق من كلمة المرور.";
       const code = String(error?.code || "");
       if (
         code.includes("user-not-found") ||
@@ -619,9 +647,9 @@ export const AppProvider: React.FC<{
         code.includes("invalid-credential") ||
         code.includes("invalid-login-credentials")
       ) {
-        msg = "بيانات الدخول غير صحيحة. يرجى التأكد من كلمة المرور الخاصة بحساب الإدارة.";
+        msg = "رقم الهاتف أو كلمة المرور غير صحيحة. يرجى التأكد من بيانات حساب الإدارة في Firebase Auth.";
       } else if (code.includes("too-many-requests")) {
-        msg = "تم حظر المحاولات مؤقتاً لتكرار المحاولات الخاطئة. يرجى الانتظار دقيقة والمحاولة مجدداً.";
+        msg = "تم حظر المحاولات مؤقتاً لتكرار المحاولات الخاطئة. يرجى الانتظار والمحاولة مجدداً.";
       } else if (code.includes("network-request-failed")) {
         msg = "تعذر الاتصال بالخادم السحابي. يرجى التحقق من اتصال الإنترنت.";
       }
@@ -629,6 +657,13 @@ export const AppProvider: React.FC<{
       setAuthError(msg);
       return false;
     }
+  };
+
+  const login = async (
+    email: string,
+    pass: string
+  ): Promise<boolean> => {
+    return authenticateOwnerWithFirebase(email, pass);
   };
 
   const adminLoginWithPhone = async (
@@ -639,55 +674,30 @@ export const AppProvider: React.FC<{
     const cleanPhone = phone.trim().replace(/[^0-9]/g, "");
     const cleanPass = pass.trim();
 
-    // Check against authorized owner credentials (0558948485 / sana2005)
     const isOwnerPhone =
       cleanPhone === "0558948485" ||
       cleanPhone === "558948485" ||
       cleanPhone === "213558948485";
-    const isOwnerPass = cleanPass === "sana2005";
 
-    if (!isOwnerPhone || !isOwnerPass) {
+    if (!isOwnerPhone || !cleanPass) {
       setAuthError("رقم الهاتف أو كلمة السر غير صحيحة. يرجى التحقق من بيانات الدخول.");
       return false;
     }
 
-    const adminProfile: AdminUser = {
-      id: "owner_ibrahim",
-      email: "admin@ibraprod.online",
-      name: "إبراهيم بن سالم (المالك والمدير العام)",
-      role: "Owner",
-      phone: "0558948485",
-      active: true,
-    };
-
-    try {
-      localStorage.setItem("ibra_admin_session", JSON.stringify(adminProfile));
-    } catch {}
-    setCurrentUser(adminProfile);
-
-    // Also attempt Firebase Auth in the background
-    try {
-      await signInWithEmailAndPassword(auth, "admin@ibraprod.online", "sana2005");
-    } catch (fbErr) {
-      console.warn("Firebase Auth background link status:", fbErr);
-    }
-
-    logActivity("تسجيل دخول المالك بنجاح عبر البوابة الإدارية الموثقة", "settings");
-    return true;
+    return authenticateOwnerWithFirebase(ADMIN_OWNER_EMAIL, cleanPass);
   };
 
   const logout = async (): Promise<void> => {
     try {
       localStorage.removeItem("ibra_admin_session");
       setCurrentUser(null);
+      setAdminClaimVerified(false);
       await signOut(auth);
     } catch (error) {
-      console.error(
-        "Firebase logout error:",
-        error
-      );
+      console.error("Firebase logout error:", error);
       localStorage.removeItem("ibra_admin_session");
       setCurrentUser(null);
+      setAdminClaimVerified(false);
     }
   };
 
@@ -696,36 +706,49 @@ export const AppProvider: React.FC<{
   // =========================================================
 
   useEffect(() => {
-    const unsubscribe =
-      onAuthStateChanged(
-        auth,
-        (firebaseUser) => {
-          if (firebaseUser) {
-            const signedInEmail = (firebaseUser.email || "").trim().toLowerCase();
-            if (signedInEmail !== "admin@ibraprod.online") {
-              signOut(auth).catch(() => undefined);
-              const session = localStorage.getItem("ibra_admin_session");
-              if (!session) setCurrentUser(null);
-              return;
-            }
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      try {
+        localStorage.removeItem("ibra_admin_session");
+      } catch {}
 
-            const adminUser = users[0] || {
-              id: "owner_ibrahim",
-              email: "admin@ibraprod.online",
-              name: "إبراهيم بن سالم (المالك والمدير العام)",
-              role: "Owner",
-              phone: "0558948485",
-              active: true,
-            };
-            setCurrentUser(adminUser);
-          } else {
-            const session = localStorage.getItem("ibra_admin_session");
-            if (!session) {
-              setCurrentUser(null);
-            }
-          }
+      if (!firebaseUser) {
+        setCurrentUser(null);
+        setAdminClaimVerified(false);
+        return;
+      }
+
+      const signedInEmail = (firebaseUser.email || "").trim().toLowerCase();
+      if (signedInEmail !== ADMIN_OWNER_EMAIL) {
+        await signOut(auth).catch(() => undefined);
+        setCurrentUser(null);
+        setAdminClaimVerified(false);
+        return;
+      }
+
+      try {
+        const tokenResult = await firebaseUser.getIdTokenResult();
+        const hasAdminClaim = tokenResult.claims?.admin === true;
+        setAdminClaimVerified(hasAdminClaim);
+
+        if (REQUIRE_ADMIN_CLAIM && !hasAdminClaim) {
+          await signOut(auth).catch(() => undefined);
+          setCurrentUser(null);
+          return;
         }
-      );
+      } catch {
+        setAdminClaimVerified(false);
+      }
+
+      const adminUser = users[0] || {
+        id: firebaseUser.uid || "owner_ibrahim",
+        email: ADMIN_OWNER_EMAIL,
+        name: "إبراهيم بن سالم (المالك والمدير العام)",
+        role: "Owner",
+        phone: "0558948485",
+        active: true,
+      };
+      setCurrentUser(adminUser);
+    });
 
     return () => {
       unsubscribe();
@@ -1908,7 +1931,7 @@ export const AppProvider: React.FC<{
   };
 
   // =========================================================
-  // BOOKINGS - FIRESTORE
+  // BOOKINGS - FIRESTORE (Atomic Transaction + No client-side CRM write)
   // =========================================================
 
   const addBooking = async (
@@ -1918,87 +1941,18 @@ export const AppProvider: React.FC<{
     >
   ): Promise<void> => {
     try {
-      console.log(
-        "1️⃣ إرسال الحجز إلى Firestore:",
-        bookingData
-      );
-
-      const cleanBookingData =
-        Object.fromEntries(
-          Object.entries(
-            bookingData
-          ).filter(
-            ([, value]) =>
-              value !== undefined &&
-              value !== null
-          )
-        );
-
-      const bookingRef =
-        await addDoc(
-          collection(
-            db,
-            "bookings"
-          ),
-          {
-            ...cleanBookingData,
-            status: "new",
-            createdAt:
-              serverTimestamp(),
-          }
-        );
-
-      // Create/reuse one permanent client file and attach its stable barcode ID to the booking.
-      const phoneKey = String(bookingData.phone || "").trim();
-      let clientDoc: any = null;
-      if (phoneKey) {
-        const existing = await getDocs(
-          query(collection(db, "clients"), where("phone", "==", phoneKey))
-        );
-        if (!existing.empty) {
-          clientDoc = existing.docs[0];
-        }
-      }
-
-      const clientId = clientDoc?.id || doc(collection(db, "clients")).id;
-      const existingClient = clientDoc?.data() || {};
-      const clientCode =
-        String(existingClient.clientCode || existingClient.barcode || "").trim() ||
-        `IBRA-C-${bookingRef.id.slice(-8).toUpperCase()}`;
-
-      await setDoc(
-        doc(db, "clients", clientId),
-        {
-          clientCode,
-          barcode: clientCode,
-          fullName: bookingData.groomName || "",
-          groomName: bookingData.groomName || "",
-          brideName: bookingData.brideName || "",
-          phone: phoneKey,
-          email: bookingData.email || "",
-          address: bookingData.venue || "",
-          active: true,
-          totalProjects: Number(existingClient.totalProjects || 0) + 1,
-          lastBookingId: bookingRef.id,
-          lastEventDates: bookingData.eventDates || [bookingData.eventDate].filter(Boolean),
-          lastStatus: "new",
-          updatedAt: serverTimestamp(),
-          createdAt: existingClient.createdAt || serverTimestamp(),
-          source: "booking",
-        },
-        { merge: true }
-      );
-
-      await updateDoc(doc(db, "bookings", bookingRef.id), {
-        clientId,
-        clientCode,
+      const result = await submitAtomicBooking({
+        submissionId: bookingData.submissionId,
+        bookingData,
       });
 
       console.log(
-        "2️⃣ تم الحفظ في Firestore بنجاح:",
-        bookingRef.id,
-        "Client:",
-        clientCode
+        "Booking saved atomically:",
+        result.bookingId,
+        "ClientCode:",
+        result.clientCode,
+        "Mode:",
+        result.mode
       );
 
       logActivity(
@@ -2006,17 +1960,7 @@ export const AppProvider: React.FC<{
         "create"
       );
     } catch (error: any) {
-      console.error(
-        "❌ FIRESTORE BOOKING ERROR:",
-        error
-      );
-
-      alert(
-        "خطأ Firestore: " +
-          (error?.message ||
-            "خطأ غير معروف")
-      );
-
+      console.error("❌ FIRESTORE BOOKING ERROR:", error);
       throw error;
     }
   };
@@ -2240,6 +2184,10 @@ export const AppProvider: React.FC<{
                           .toDate()
                           .toISOString()
                       : new Date().toISOString(),
+                  submissionId: data.submissionId || undefined,
+                  clientCode: data.clientCode || undefined,
+                  source: data.source || undefined,
+                  schemaVersion: typeof data.schemaVersion === "number" ? data.schemaVersion : undefined,
                 };
               }
             );
@@ -2277,6 +2225,69 @@ export const AppProvider: React.FC<{
     };
   }, [currentUser]);
 
+  // Admin-only background CRM sync for incoming bookings that don't yet have a `clients` record
+  useEffect(() => {
+    if (!currentUser || !auth.currentUser || bookings.length === 0) return;
+
+    let cancelled = false;
+    const syncClientsAsAdmin = async () => {
+      const unsynced = bookings
+        .filter((b) => Boolean(b.phone) && !(b as any).clientId)
+        .slice(0, 10);
+
+      for (const b of unsynced) {
+        if (cancelled) break;
+        try {
+          const phoneKey = String(b.phone || "").trim();
+          if (!phoneKey) continue;
+          const existing = await getDocs(
+            query(collection(db, "clients"), where("phone", "==", phoneKey))
+          );
+          const clientDoc = !existing.empty ? existing.docs[0] : null;
+          const clientId = clientDoc?.id || `client_${phoneKey.replace(/[^0-9]/g, "")}`;
+          const existingClient = clientDoc?.data() || {};
+          const clientCode =
+            String(b.clientCode || existingClient.clientCode || existingClient.barcode || "").trim() ||
+            `IBRA-C-${b.id.slice(-8).toUpperCase()}`;
+
+          await setDoc(
+            doc(db, "clients", clientId),
+            {
+              clientCode,
+              barcode: clientCode,
+              fullName: b.groomName || existingClient.fullName || "",
+              groomName: b.groomName || existingClient.groomName || "",
+              brideName: b.brideName || existingClient.brideName || "",
+              phone: phoneKey,
+              email: b.email || existingClient.email || "",
+              address: b.venue || existingClient.address || "",
+              active: true,
+              lastBookingId: b.id,
+              lastEventDates: b.eventDates || [b.eventDate].filter(Boolean),
+              lastStatus: b.status || "new",
+              updatedAt: serverTimestamp(),
+              createdAt: existingClient.createdAt || serverTimestamp(),
+              source: b.source || "booking",
+            },
+            { merge: true }
+          );
+
+          await updateDoc(doc(db, "bookings", b.id), {
+            clientId,
+            clientCode,
+          });
+        } catch (err) {
+          console.warn("Admin CRM sync notice:", err);
+        }
+      }
+    };
+
+    syncClientsAsAdmin();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser, bookings]);
+
 
   const syncClientPortal = async (bookingId: string, patch: Record<string, unknown>) => {
     try {
@@ -2310,6 +2321,14 @@ export const AppProvider: React.FC<{
             status,
           }
         );
+
+        if (
+          previousBooking &&
+          previousBooking.status !== "cancelled" &&
+          status === "cancelled"
+        ) {
+          await releaseAvailabilityForBooking(previousBooking);
+        }
 
         await syncClientPortal(id, { status });
 
@@ -2422,6 +2441,7 @@ export const AppProvider: React.FC<{
       id: string
     ): Promise<void> => {
       try {
+        const previousBooking = bookings.find((item) => item.id === id);
         await deleteDoc(
           doc(
             db,
@@ -2429,6 +2449,10 @@ export const AppProvider: React.FC<{
             id
           )
         );
+
+        if (previousBooking && previousBooking.status !== "cancelled") {
+          await releaseAvailabilityForBooking(previousBooking);
+        }
 
         logActivity(
           `تم حذف الحجز ID: ${id}`,
@@ -2941,6 +2965,7 @@ export const AppProvider: React.FC<{
         addEventReview,
 
         currentUser,
+        adminClaimVerified,
         authError,
         clearAuthError: () => setAuthError(null),
         login,

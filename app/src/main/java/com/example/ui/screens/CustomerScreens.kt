@@ -701,6 +701,7 @@ fun CustomerBookingScreen(
     var eventType by remember { mutableStateOf("حفل زفاف فاخر") }
     var notes by remember { mutableStateOf("") }
     var isSubmitting by remember { mutableStateOf(false) }
+    var submissionId by remember { mutableStateOf("sub_${java.util.UUID.randomUUID().toString().replace("-", "")}") }
 
     val wilayas = listOf(
         "16 - الجزائر", "09 - البليدة", "35 - بومرداس", "31 - وهران", "25 - قسنطينة",
@@ -896,6 +897,13 @@ fun CustomerBookingScreen(
 
                     isSubmitting = true
                     coroutineScope.launch {
+                        val isDateAvailable = repository.checkDateAvailability(eventDate.trim())
+                        if (!isDateAvailable) {
+                            isSubmitting = false
+                            Toast.makeText(context, "عذراً، هذا التاريخ محجوز بالكامل حالياً. يرجى اختيار موعد آخر.", Toast.LENGTH_LONG).show()
+                            return@launch
+                        }
+
                         val booking = CustomerBooking(
                             groomName = groomName,
                             brideName = brideName,
@@ -909,16 +917,24 @@ fun CustomerBookingScreen(
                             serviceId = preselectedService?.id,
                             notes = notes,
                             status = "new",
+                            submissionId = submissionId,
                             source = "android"
                         )
                         val result = repository.submitBooking(booking)
                         isSubmitting = false
                         if (result.isSuccess) {
                             val id = result.getOrNull() ?: ""
+                            submissionId = "sub_${java.util.UUID.randomUUID().toString().replace("-", "")}"
                             Toast.makeText(context, "تم إرسال حجزك بنجاح! سيتم مراجعته وتأكيده من الإدارة.", Toast.LENGTH_LONG).show()
                             onBookingCreatedSuccess(id, phone)
                         } else {
-                            Toast.makeText(context, "تعذر إرسال الحجز، يرجى التحقق من اتصال الإنترنت", Toast.LENGTH_LONG).show()
+                            val errMsg = result.exceptionOrNull()?.message ?: ""
+                            val userMsg = if (errMsg.startsWith("SLOT_UNAVAILABLE:")) {
+                                "عذراً، تم حجز هذا الموعد للتو. يرجى اختيار تاريخ آخر."
+                            } else {
+                                "تعذر إرسال الحجز، يرجى التحقق من اتصال الإنترنت"
+                            }
+                            Toast.makeText(context, userMsg, Toast.LENGTH_LONG).show()
                         }
                     }
                 },
@@ -951,13 +967,24 @@ fun CustomerTrackingScreen(
     initialPhone: String = "",
     onNavigateToNewBooking: () -> Unit
 ) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var searchPhone by remember { mutableStateOf(initialPhone) }
+    var searchBookingCode by remember { mutableStateOf("") }
     var activePhoneToQuery by remember { mutableStateOf(initialPhone) }
+    var isLookingUpServer by remember { mutableStateOf(false) }
+    var serverLookupBooking by remember { mutableStateOf<CustomerBooking?>(null) }
+    var serverLookupError by remember { mutableStateOf<String?>(null) }
 
     val bookingsFlow = remember(activePhoneToQuery) {
         repository.observeCustomerBookings(activePhoneToQuery)
     }
     val bookings by bookingsFlow.collectAsState(initial = emptyList())
+    val displayedBookings = remember(bookings, serverLookupBooking) {
+        val extra = serverLookupBooking
+        if (extra == null || bookings.any { it.id == extra.id }) bookings
+        else listOf(extra) + bookings
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -983,18 +1010,78 @@ fun CustomerTrackingScreen(
             }
         }
 
-        // Phone Search Bar
+        // Phone + Optional Booking Code Search
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = searchPhone,
+                        onValueChange = { searchPhone = it },
+                        placeholder = { Text("أدخل رقم هاتفك (مثلاً 0558948485)") },
+                        modifier = Modifier.weight(1f),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = PrimaryGold,
+                            unfocusedBorderColor = SurfaceBorder,
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = PrimaryGold) }
+                    )
+
+                    Button(
+                        onClick = {
+                            val cleanPhone = searchPhone.trim()
+                            val cleanCode = searchBookingCode.trim()
+                            activePhoneToQuery = cleanPhone
+                            serverLookupError = null
+
+                            if (cleanPhone.replace(Regex("[^0-9]"), "").length >= 8 && cleanCode.length >= 4) {
+                                isLookingUpServer = true
+                                coroutineScope.launch {
+                                    val res = repository.lookupBookingViaServer(
+                                        phone = cleanPhone,
+                                        bookingCode = cleanCode,
+                                        apiBaseUrl = "https://ibraprod.online"
+                                    )
+                                    isLookingUpServer = false
+                                    if (res.isSuccess) {
+                                        serverLookupBooking = res.getOrNull()
+                                    } else {
+                                        serverLookupBooking = null
+                                        serverLookupError = res.exceptionOrNull()?.message
+                                        Toast.makeText(
+                                            context,
+                                            serverLookupError ?: "تعذر العثور على الحجز.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            } else {
+                                serverLookupBooking = null
+                            }
+                        },
+                        enabled = !isLookingUpServer,
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryGold),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        if (isLookingUpServer) {
+                            CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        } else {
+                            Text("بحث", color = Color.Black, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
                 OutlinedTextField(
-                    value = searchPhone,
-                    onValueChange = { searchPhone = it },
-                    placeholder = { Text("أدخل رقم هاتفك (مثلاً 0558948485)") },
-                    modifier = Modifier.weight(1f),
+                    value = searchBookingCode,
+                    onValueChange = { searchBookingCode = it },
+                    placeholder = { Text("كود الحجز الآمن (اختياري، مثلاً IBRA-XXXX)") },
+                    modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = PrimaryGold,
                         unfocusedBorderColor = SurfaceBorder,
@@ -1002,20 +1089,20 @@ fun CustomerTrackingScreen(
                         unfocusedTextColor = Color.White
                     ),
                     shape = RoundedCornerShape(12.dp),
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = PrimaryGold) }
+                    leadingIcon = { Icon(Icons.Default.QrCode, contentDescription = null, tint = PrimaryGold) }
                 )
 
-                Button(
-                    onClick = { activePhoneToQuery = searchPhone.trim() },
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryGold),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("بحث", color = Color.Black, fontWeight = FontWeight.Bold)
+                if (!serverLookupError.isNullOrEmpty()) {
+                    Text(
+                        text = serverLookupError ?: "",
+                        color = Color(0xFFF87171),
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
 
-        if (bookings.isEmpty()) {
+        if (displayedBookings.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -1031,9 +1118,9 @@ fun CustomerTrackingScreen(
                     ) {
                         Icon(Icons.Default.EventBusy, contentDescription = null, tint = TextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("لا توجد حجوزات مسجلة بهذا الرقم حالياً", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("لا توجد حجوزات مسجلة بهذه البيانات حالياً", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("تأكد من كتابة نفس رقم الهاتف المستخدم أثناء الحجز في الموقع أو التطبيق", color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Text("أدخل رقم الهاتف مع كود الحجز المستلم عند إنشاء الطلب للتحقق الآمن والفوري.", color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center)
                         Spacer(modifier = Modifier.height(14.dp))
                         Button(
                             onClick = onNavigateToNewBooking,
@@ -1046,7 +1133,7 @@ fun CustomerTrackingScreen(
                 }
             }
         } else {
-            items(bookings) { booking ->
+            items(displayedBookings) { booking ->
                 BookingTrackingCard(booking = booking)
             }
         }

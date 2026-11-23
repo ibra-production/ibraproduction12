@@ -1,0 +1,237 @@
+rules_version = '2';
+
+// =========================================================================
+// DRAFT HARDENED RULES FOR PHASE 1 (TEST IN FIREBASE EMULATOR FIRST)
+// Do NOT copy to firestore.rules until:
+//   1. scripts/set-admin-claims.mjs succeeds and admin@ibraprod.online has admin == true
+//   2. scripts/verify-phase1-rules.mjs passes in Firebase Emulator
+//   3. scripts/backfill-availability.mjs populates publicAvailability & bookingLookups
+// =========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidBookingCreate(bookingId, data) {
+      return isValidId(bookingId)
+        && data.keys().hasAll([
+          'groomName', 'phone', 'eventDate', 'eventDates',
+          'eventTime', 'wilaya', 'venue', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'groomName', 'brideName', 'phone', 'email', 'eventType',
+          'eventDate', 'eventDates', 'wilaya', 'venue', 'eventTime',
+          'serviceId', 'packageId', 'notes',
+          'idCardUrl', 'idCardKey', 'idCardName', 'idCardMimeType',
+          'status', 'createdAt', 'submissionId', 'clientCode', 'source',
+          'schemaVersion', 'eventId', 'barcode'
+        ])
+        && data.groomName is string && data.groomName.size() >= 2 && data.groomName.size() <= 120
+        && (!('brideName' in data) || (data.brideName is string && data.brideName.size() <= 120))
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 24
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && isValidDateString(data.eventDate)
+        && data.eventDates is list && data.eventDates.size() >= 1 && data.eventDates.size() <= 7
+        && data.eventDates[0] is string && isValidDateString(data.eventDates[0])
+        && data.wilaya is string && data.wilaya.size() >= 1 && data.wilaya.size() <= 60
+        && data.venue is string && data.venue.size() <= 200
+        && data.eventTime is string && data.eventTime.size() <= 20
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.status == 'new'
+        // Enforce atomic booking + availability lock in the same Firestore transaction
+        && existsAfter(/databases/$(database)/documents/publicAvailability/$(data.eventDate))
+        && getAfter(/databases/$(database)/documents/publicAvailability/$(data.eventDate)).data.lastBookingId == bookingId;
+    }
+
+    // Public website content: anyone can read, only verified admin claim can write.
+    match /siteSettings/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /services/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /packages/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /portfolio/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /videos/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /offers/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /teamMembers/{document} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Non-PII public availability summary supporting variable maxCapacity per date.
+    match /publicAvailability/{dateKey} {
+      allow read: if true;
+
+      allow create: if isAdmin() || (
+        isValidDateString(dateKey)
+        && request.resource.data.keys().hasAll(['date', 'bookedCount', 'maxCapacity', 'blocked', 'lastBookingId', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['date', 'bookedCount', 'maxCapacity', 'blocked', 'wilayaCounts', 'lastBookingId', 'updatedAt'])
+        && request.resource.data.date == dateKey
+        && request.resource.data.maxCapacity == 1
+        && request.resource.data.bookedCount == 1
+        && request.resource.data.blocked == false
+        && request.resource.data.lastBookingId is string
+        && isValidId(request.resource.data.lastBookingId)
+        && !exists(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId))
+        && existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId))
+      );
+
+      allow update: if isAdmin() || (
+        isValidDateString(dateKey)
+        && resource.data.blocked == false
+        && request.resource.data.blocked == false
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.maxCapacity == resource.data.maxCapacity
+        && request.resource.data.bookedCount == resource.data.bookedCount + 1
+        && request.resource.data.bookedCount <= resource.data.maxCapacity
+        && request.resource.data.lastBookingId is string
+        && isValidId(request.resource.data.lastBookingId)
+        && !exists(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId))
+        && existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Non-PII atomic slot locks bound to booking creation.
+    match /availabilityLocks/{lockId} {
+      allow read: if true;
+
+      allow create: if isAdmin() || (
+        isValidId(lockId)
+        && !exists(/databases/$(database)/documents/availabilityLocks/$(lockId))
+        && request.resource.data.keys().hasAll(['date', 'wilaya', 'slotIndex', 'bookingId', 'active', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['date', 'wilaya', 'slotIndex', 'bookingId', 'active', 'createdAt'])
+        && isValidDateString(request.resource.data.date)
+        && request.resource.data.wilaya is string && request.resource.data.wilaya.size() <= 60
+        && request.resource.data.slotIndex is int && request.resource.data.slotIndex >= 1
+        && request.resource.data.active == true
+        && isValidId(request.resource.data.bookingId)
+        && !exists(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId))
+        && existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId))
+        && getAfter(/databases/$(database)/documents/publicAvailability/$(request.resource.data.date)).data.bookedCount >= request.resource.data.slotIndex
+        && request.resource.data.slotIndex <= getAfter(/databases/$(database)/documents/publicAvailability/$(request.resource.data.date)).data.maxCapacity
+      );
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Bookings collection: strict PII isolation.
+    // Public visitors can only create validated new bookings atomically;
+    // Public read/list/update/delete is strictly denied (Admin only).
+    // Customer tracking goes through server-side HMAC lookup (/api/bookings/lookup) or clientPortals/{portalCode}.
+    match /bookings/{bookingId} {
+      allow read: if isAdmin();
+
+      allow create: if
+        !exists(/databases/$(database)/documents/bookings/$(bookingId))
+        && isValidBookingCreate(bookingId, request.resource.data);
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Server-side HMAC lookup digests: strictly unreadable/unwritable by clients (Admin SDK only).
+    match /bookingLookups/{lookupDigest} {
+      allow read, write: if false;
+    }
+
+    // Client portal documents: get-only by exact unguessable portal code (list denied).
+    match /clientPortals/{portalCode} {
+      allow get: if isValidId(portalCode) && portalCode.size() >= 12;
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+
+    match /bookingWorkflows/{bookingId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /pushTokens/{token} {
+      allow read, write: if isAdmin();
+    }
+
+    match /automationQueue/{eventId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /scanLogs/{scanId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /galleryItems/{galleryId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /usbRecords/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /adminPermissions/{permissionId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /contracts/{contractId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /invoices/{invoiceId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

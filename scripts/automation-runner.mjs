@@ -1,14 +1,13 @@
-import admin from "firebase-admin";
+import crypto from "node:crypto";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { initFirebaseAdmin } from "./lib/firebase-admin.mjs";
 
-const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-if (!serviceAccountJson) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON");
+const { app, projectId, mode } = initFirebaseAdmin();
+console.error(`Automation runner initialized (${mode}) for ${projectId}`);
 
-if (!admin.apps.length) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(serviceAccountJson)) });
+const db = getFirestore(app);
 
-const db = admin.firestore();
-const FieldValue = admin.firestore.FieldValue;
-
-let sent = 0, failed = 0, waiting = 0, pushSent = 0, newBookings = 0;
+let sent = 0, failed = 0, waiting = 0, pushSent = 0, newBookings = 0, crmSynced = 0;
 
 // =========================================================
 // OWNER SMS VIA BAR9
@@ -18,6 +17,7 @@ const bar9Key = process.env.BAR9_API_KEY;
 const bar9TemplateId = process.env.BAR9_TEMPLATE_ID;
 const bar9Language = process.env.BAR9_LANGUAGE || "ar";
 const ownerPhone = String(process.env.IBRA_OWNER_PHONE || "").trim();
+const lookupHmacSecret = String(process.env.LOOKUP_HMAC_SECRET || "").trim();
 
 const bar9Ready = Boolean(bar9Key && bar9TemplateId && ownerPhone);
 
@@ -27,6 +27,13 @@ const normalizeDzPhone = (value) => {
   if (raw.startsWith("213")) return "+" + raw;
   if (raw.startsWith("0")) return "+213" + raw.slice(1);
   return raw;
+};
+
+const normalizePhoneKey = (value) => {
+  const digits = String(value || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("213") && digits.length >= 12) return "0" + digits.slice(3);
+  if (digits.length === 9 && !digits.startsWith("0")) return "0" + digits;
+  return digits;
 };
 
 const sendBar9 = async (message) => {
@@ -52,17 +59,85 @@ const sendBar9 = async (message) => {
 };
 
 // =========================================================
-// NEW BOOKING OWNER NOTIFICATION
-// Sends the complete booking summary only to the owner's configured phone.
+// NEW BOOKING OWNER NOTIFICATION + CRM / HMAC LOOKUP SYNC
 // =========================================================
-const newBookingSnapshot = await db.collection("bookings")
-  .where("status", "==", "new")
-  .limit(50)
+const recentBookingsSnapshot = await db.collection("bookings")
+  .limit(100)
   .get();
 
-for (const bookingDoc of newBookingSnapshot.docs) {
+for (const bookingDoc of recentBookingsSnapshot.docs) {
   const booking = bookingDoc.data();
-  if (booking.ownerSmsNotifiedAt) continue;
+  const bookingId = bookingDoc.id;
+  const cleanPhone = normalizePhoneKey(booking.phone);
+  const clientCode =
+    String(booking.clientCode || booking.barcode || "").trim().toUpperCase() ||
+    `IBRA-C-${bookingId.slice(-8).toUpperCase()}`;
+
+  // Sync CRM clients collection server-side if missing
+  if (cleanPhone.length >= 8 && !booking.crmSyncedAt) {
+    try {
+      const existing = await db.collection("clients").where("phone", "==", cleanPhone).limit(1).get();
+      const clientRef = existing.empty ? db.collection("clients").doc(`client_${cleanPhone}`) : existing.docs[0].ref;
+      const existingData = existing.empty ? {} : existing.docs[0].data();
+      const resolvedCode = String(existingData.clientCode || existingData.barcode || clientCode).trim();
+      await clientRef.set(
+        {
+          clientCode: resolvedCode,
+          barcode: resolvedCode,
+          fullName: booking.groomName || existingData.fullName || "",
+          groomName: booking.groomName || existingData.groomName || "",
+          brideName: booking.brideName || existingData.brideName || "",
+          phone: cleanPhone,
+          email: booking.email || existingData.email || "",
+          address: booking.venue || existingData.address || "",
+          active: true,
+          lastBookingId: bookingId,
+          lastEventDates: Array.isArray(booking.eventDates) && booking.eventDates.length ? booking.eventDates : [booking.eventDate].filter(Boolean),
+          lastStatus: booking.status || "new",
+          updatedAt: FieldValue.serverTimestamp(),
+          createdAt: existingData.createdAt || FieldValue.serverTimestamp(),
+          source: existingData.source || booking.source || "booking",
+        },
+        { merge: true }
+      );
+      await bookingDoc.ref.update({ crmSyncedAt: FieldValue.serverTimestamp(), clientId: clientRef.id });
+      crmSynced++;
+    } catch (crmErr) {
+      console.warn("CRM sync notice for", bookingId, crmErr?.message || crmErr);
+    }
+  }
+
+  // Keep HMAC-protected bookingLookups synced when secret is configured
+  if (lookupHmacSecret && cleanPhone.length >= 8) {
+    try {
+      const codes = Array.from(new Set([clientCode, bookingId.toUpperCase()].filter(Boolean)));
+      for (const code of codes) {
+        const digest = crypto
+          .createHmac("sha256", lookupHmacSecret)
+          .update(`${cleanPhone}:${code}`)
+          .digest("hex");
+        await db.collection("bookingLookups").doc(digest).set(
+          {
+            bookingId,
+            clientCode,
+            status: String(booking.status || "new"),
+            eventDates: Array.isArray(booking.eventDates) && booking.eventDates.length ? booking.eventDates : [booking.eventDate].filter(Boolean),
+            eventTime: String(booking.eventTime || ""),
+            wilaya: String(booking.wilaya || ""),
+            venue: String(booking.venue || ""),
+            notes: String(booking.notes || ""),
+            portalCode: String(booking.portalCode || ""),
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+      }
+    } catch (lookupErr) {
+      console.warn("Lookup digest sync notice:", lookupErr?.message || lookupErr);
+    }
+  }
+
+  if (booking.status !== "new" || booking.ownerSmsNotifiedAt) continue;
 
   const dates = Array.isArray(booking.eventDates) && booking.eventDates.length
     ? booking.eventDates.join(" • ")
@@ -70,7 +145,7 @@ for (const bookingDoc of newBookingSnapshot.docs) {
 
   const body = [
     "Ibra Production — حجز جديد",
-    `رقم الحجز: #${bookingDoc.id}`,
+    `رقم الحجز: #${bookingId}`,
     `العريس: ${booking.groomName || "—"}`,
     `العروس: ${booking.brideName || "—"}`,
     `الهاتف: ${booking.phone || "—"}`,
@@ -172,6 +247,7 @@ for (const item of snapshot.docs) {
 
 console.log(JSON.stringify({
   newBookings,
+  crmSynced,
   pushSent,
   checked: snapshot.size,
   sent,

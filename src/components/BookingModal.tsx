@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { PackageItem, ServiceItem } from '../types';
+import {
+  checkDateAvailability,
+  generateSubmissionId,
+} from '../services/availabilityService';
 import {
   X,
   Calendar,
@@ -146,6 +150,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionId, setSubmissionId] = useState<string>(() => generateSubmissionId());
+  const isSubmittingRef = useRef(false);
+  const uploadedIdCardCacheRef = useRef<{ signature: string; url: string } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -281,12 +288,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setSubmitted(false);
     setStep(1);
     setIsSubmitting(false);
+    isSubmittingRef.current = false;
+    setSubmissionId(generateSubmissionId());
+    uploadedIdCardCacheRef.current = null;
 
     onClose();
   };
 
   const uploadIdCardToR2 = async () => {
     if (!idCardFile) throw new Error('بطاقة التعريف مطلوبة.');
+
+    const signature = `${idCardFile.name}:${idCardFile.size}:${idCardFile.lastModified}`;
+    if (uploadedIdCardCacheRef.current?.signature === signature && uploadedIdCardCacheRef.current.url) {
+      return uploadedIdCardCacheRef.current.url;
+    }
 
     const formData = new FormData();
     formData.append('file', idCardFile);
@@ -303,7 +318,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       throw new Error(data?.error || 'تعذر رفع بطاقة التعريف.');
     }
 
-    return `${ID_CARD_WORKER_URL}/?key=${encodeURIComponent(data.key)}`;
+    const finalUrl = `${ID_CARD_WORKER_URL}/?key=${encodeURIComponent(data.key)}`;
+    uploadedIdCardCacheRef.current = { signature, url: finalUrl };
+    return finalUrl;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -319,7 +336,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
 
     if (step === 2) {
-      const stepDates = Array.from(new Set(eventDates.filter(Boolean)));
+      const stepDates: string[] = Array.from(
+        new Set<string>(eventDates.filter((d): d is string => typeof d === 'string' && d.trim().length > 0))
+      );
       if (!wilaya || stepDates.length === 0) {
         alert(language === 'ar' ? 'يرجى اختيار الولاية وإضافة تاريخ المناسبة.' : language === 'fr' ? 'Veuillez choisir la wilaya et une date.' : 'Please select a wilaya and event date.');
         return;
@@ -328,17 +347,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         alert(language === 'ar' ? 'لا يمكن تكرار نفس التاريخ.' : language === 'fr' ? 'La même date ne peut pas être répétée.' : 'The same date cannot be repeated.');
         return;
       }
-      const blocked = stepDates.filter(isDateBlocked);
+      const blockedChecks = await Promise.all(
+        stepDates.map(async (d) => {
+          if (isDateBlocked(d)) return d;
+          const res = await checkDateAvailability(d, wilaya, bookings);
+          return res.available ? null : d;
+        })
+      );
+      const blocked = blockedChecks.filter((d): d is string => Boolean(d));
       if (blocked.length) {
-        alert(language === 'ar' ? `هذه التواريخ محجوزة في الولاية المختارة: ${blocked.join('، ')}` : language === 'fr' ? `Ces dates sont déjà réservées dans la wilaya sélectionnée : ${blocked.join(', ')}` : `These dates are already booked in the selected wilaya: ${blocked.join(', ')}`);
+        alert(language === 'ar' ? `هذه التواريخ محجوزة أو مكتملة السعة: ${blocked.join('، ')}` : language === 'fr' ? `Ces dates sont déjà réservées ou complètes : ${blocked.join(', ')}` : `These dates are already booked: ${blocked.join(', ')}`);
         return;
       }
       setStep(3);
       return;
     }
 
-    const cleanDates = Array.from(
-      new Set(eventDates.filter(Boolean))
+    if (isSubmittingRef.current) return;
+
+    const cleanDates: string[] = Array.from(
+      new Set<string>(eventDates.filter((d): d is string => typeof d === 'string' && d.trim().length > 0))
     ).sort();
 
     if (!groomName || !phone || !wilaya || cleanDates.length === 0) {
@@ -377,14 +405,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       return;
     }
 
-    const blockedDates = cleanDates.filter(isDateBlocked);
+    const asyncBlocked = await Promise.all(
+      cleanDates.map(async (d) => {
+        if (isDateBlocked(d)) return d;
+        const res = await checkDateAvailability(d, wilaya, bookings);
+        return res.available ? null : d;
+      })
+    );
+    const blockedDates = asyncBlocked.filter((d): d is string => Boolean(d));
 
     if (blockedDates.length > 0) {
       alert(
         language === 'ar'
-          ? `التواريخ التالية محجوزة مسبقاً: ${blockedDates.join('، ')}`
+          ? `التواريخ التالية محجوزة أو مكتملة السعة: ${blockedDates.join('، ')}`
           : language === 'fr'
-          ? `Les dates suivantes sont déjà réservées : ${blockedDates.join(', ')}`
+          ? `Les dates suivantes sont déjà réservées ou complètes : ${blockedDates.join(', ')}`
           : `The following dates are already booked: ${blockedDates.join(', ')}`
       );
 
@@ -392,6 +427,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
 
     try {
+      isSubmittingRef.current = true;
       setIsSubmitting(true);
       const uploadedIdCardUrl = await uploadIdCardToR2();
       await addBooking({
@@ -417,20 +453,29 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         // Required ID card
         idCardUrl: uploadedIdCardUrl,
         idCardName,
+
+        // Idempotency key for duplicate protection
+        submissionId,
+        source: 'web',
+        schemaVersion: 1,
       });
 
       setSubmitted(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Booking error:', error);
 
+      const errMsg = String(error?.message || '');
       alert(
-        language === 'ar'
-          ? 'حدث خطأ أثناء حفظ الحجز.'
+        errMsg && (errMsg.includes('محجوز') || errMsg.includes('التاريخ') || errMsg.includes('بطاقة'))
+          ? errMsg
+          : language === 'ar'
+          ? 'حدث خطأ أثناء حفظ الحجز. يرجى المحاولة مرة أخرى.'
           : language === 'fr'
           ? "Une erreur est survenue lors de l'enregistrement de la réservation."
           : 'An error occurred while saving the booking.'
       );
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
