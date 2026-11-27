@@ -583,7 +583,8 @@ export const AppProvider: React.FC<{
   // Firebase Authentication (Hardened: Zero localStorage bypass)
   // =========================================================
 
-  const ADMIN_OWNER_EMAIL = "admin@ibraprod.online";
+  const ADMIN_OWNER_UID = "v6CIpSmqqEWOFMvGu9ZxIapl4Ln1";
+  const ADMIN_OWNER_EMAIL = "bahibarhouma56@gmail.com";
   const REQUIRE_ADMIN_CLAIM =
     String(
       ((import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_REQUIRE_ADMIN_CLAIM) || "false"
@@ -595,28 +596,30 @@ export const AppProvider: React.FC<{
   ): Promise<boolean> => {
     setAuthError(null);
     const cleanEmail = email.trim().toLowerCase();
-    if (cleanEmail !== ADMIN_OWNER_EMAIL) {
-      setAuthError("هذا الحساب غير مخول للوصول إلى لوحة الإدارة. الدخول مسموح فقط للمالك الرسمي.");
-      return false;
-    }
 
     try {
       const credential = await signInWithEmailAndPassword(
         auth,
-        ADMIN_OWNER_EMAIL,
+        cleanEmail,
         pass
       );
 
-      const signedInEmail = (credential.user.email || "").trim().toLowerCase();
-      if (signedInEmail !== ADMIN_OWNER_EMAIL) {
+      const fbUser = credential.user;
+
+      // Force a fresh token so any newly-assigned custom claims are reflected immediately.
+      const tokenResult = await fbUser.getIdTokenResult(true);
+      const hasAdminClaim = tokenResult.claims?.admin === true;
+      setAdminClaimVerified(hasAdminClaim);
+
+      // Authorize strictly by the official owner UID (not by a hardcoded email string).
+      const isOfficialOwner = fbUser.uid === ADMIN_OWNER_UID;
+      if (!isOfficialOwner) {
         await signOut(auth);
+        setCurrentUser(null);
+        setAdminClaimVerified(false);
         setAuthError("هذا الحساب غير مخول للوصول إلى لوحة الإدارة. الدخول مسموح فقط للمالك الرسمي.");
         return false;
       }
-
-      const tokenResult = await credential.user.getIdTokenResult(true);
-      const hasAdminClaim = tokenResult.claims?.admin === true;
-      setAdminClaimVerified(hasAdminClaim);
 
       if (REQUIRE_ADMIN_CLAIM && !hasAdminClaim) {
         await signOut(auth);
@@ -717,8 +720,7 @@ export const AppProvider: React.FC<{
         return;
       }
 
-      const signedInEmail = (firebaseUser.email || "").trim().toLowerCase();
-      if (signedInEmail !== ADMIN_OWNER_EMAIL) {
+      if (firebaseUser.uid !== ADMIN_OWNER_UID) {
         await signOut(auth).catch(() => undefined);
         setCurrentUser(null);
         setAdminClaimVerified(false);

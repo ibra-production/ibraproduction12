@@ -31,7 +31,7 @@ const LOCKOUT_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLoginSuccess }) => {
   const { login, authError, clearAuthError } = useApp();
   
-  const [email, setEmail] = useState('admin@ibraprod.online');
+  const [email, setEmail] = useState('bahibarhouma56@gmail.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -342,7 +342,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
                     </label>
                     <button
                       type="button"
-                      onClick={() => setEmail('admin@ibraprod.online')}
+                      onClick={() => setEmail('bahibarhouma56@gmail.com')}
                       className="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
                     >
                       البريد الإلكتروني الافتراضي
@@ -355,7 +355,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@ibraprod.online"
+                      placeholder="bahibarhouma56@gmail.com"
                       className="w-full bg-[#050508] border border-neutral-800 focus:border-amber-500 rounded-xl py-3 pl-10 text-sm text-white font-mono placeholder-neutral-600 outline-none transition-all shadow-inner"
                       dir="ltr"
                       autoComplete="email"

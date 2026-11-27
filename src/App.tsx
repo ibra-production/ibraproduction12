@@ -63,6 +63,10 @@ function MainContent() {
 
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => checkIsAdminPath());
 
+  const isWeddingRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.toLowerCase().startsWith('/wedding');
+
   useEffect(() => {
     const handleLocationChange = () => {
       setIsAdminRoute(checkIsAdminPath());
@@ -124,11 +128,6 @@ function MainContent() {
     setBookingModalOpen(true);
   };
 
-  // DEDICATED WEDDING ROUTE
-  if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/wedding')) {
-    return <WeddingRouter />;
-  }
-
   // DEDICATED ADMIN ROUTE (Only accessible via https://ibraprod.online/admin)
   if (isAdminRoute) {
     if (currentUser) {
@@ -171,7 +170,11 @@ function MainContent() {
         onOpenBarcodeScanner={() => setBarcodeScannerOpen(true)}
       />
 
-      {maintenance ? (
+      {isWeddingRoute ? (
+        <main className="pt-20 sm:pt-24">
+          <WeddingRouter />
+        </main>
+      ) : maintenance ? (
         <main className="min-h-screen flex items-center justify-center px-6 bg-neutral-950">
           <div className="max-w-xl text-center">
             <div className="w-20 h-20 mx-auto mb-7 rounded-3xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-3xl font-bold">I</div>
