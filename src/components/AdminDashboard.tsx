@@ -378,6 +378,13 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
   ).length;
 
   const idCardsCount = safeBookings.filter((b: any) => Boolean(b.idCardUrl)).length;
+  const getBookingDates = (booking: any) =>
+    Array.isArray(booking?.eventDates) && booking.eventDates.length
+      ? booking.eventDates.filter(Boolean)
+      : booking?.eventDate
+        ? [booking.eventDate]
+        : [];
+
   const todayKey = new Date().toISOString().slice(0, 10);
   const todayBookingsCount = safeBookings.filter((b: any) => getBookingDates(b).includes(todayKey)).length;
   const upcomingBookings = [...safeBookings]
@@ -419,12 +426,6 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
     new Set(safeBookings.map((b: any) => String(b.wilaya || '')).filter(Boolean))
   ).sort();
 
-  const getBookingDates = (booking: any) =>
-    Array.isArray(booking?.eventDates) && booking.eventDates.length
-      ? booking.eventDates.filter(Boolean)
-      : booking?.eventDate
-        ? [booking.eventDate]
-        : [];
 
   const calendarBookings = [...safeBookings]
     .filter((b: any) => b.status !== 'cancelled')
