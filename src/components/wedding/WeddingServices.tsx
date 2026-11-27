@@ -5,10 +5,23 @@ import { useApp } from '../../context/AppContext';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
+const DEFAULT_CATEGORIES: WeddingCategory[] = [
+  { id: 'cat_photography', slug: 'photography', nameAr: 'التصوير الفوتوغرافي', nameFr: 'Photographie', nameEn: 'Photography', order: 1, isActive: true },
+  { id: 'cat_video', slug: 'video', nameAr: 'تصوير الفيديو', nameFr: 'Vidéo', nameEn: 'Videography', order: 2, isActive: true },
+  { id: 'cat_planning', slug: 'planning', nameAr: 'تنظيم الأعراس', nameFr: 'Organisation de mariage', nameEn: 'Wedding Planning', order: 3, isActive: true },
+  { id: 'cat_beauty', slug: 'beauty', nameAr: 'التجميل والحلاقة', nameFr: 'Beauté et coiffure', nameEn: 'Beauty & Hair', order: 4, isActive: true },
+  { id: 'cat_venue', slug: 'venue', nameAr: 'القاعات والفضاءات', nameFr: 'Salles et lieux', nameEn: 'Venues', order: 5, isActive: true },
+  { id: 'cat_catering', slug: 'catering', nameAr: 'الطبخ والحلويات', nameFr: 'Traiteur et pâtisserie', nameEn: 'Catering & Sweets', order: 6, isActive: true },
+  { id: 'cat_decor', slug: 'decor', nameAr: 'الديكور والتزيين', nameFr: 'Décoration', nameEn: 'Decor', order: 7, isActive: true },
+  { id: 'cat_music', slug: 'music', nameAr: 'الموسيقى والتنشيط', nameFr: 'Musique et animation', nameEn: 'Music & Entertainment', order: 8, isActive: true },
+];
+
 export default function WeddingServices() {
   const { language } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
+  const displayCats = cats.length > 0 ? cats : DEFAULT_CATEGORIES;
+  const usingDefaultCategories = cats.length === 0;
 
   const [cats, setCats] = useState<WeddingCategory[]>([]);
   const [providers, setProviders] = useState<WeddingProvider[]>([]);
@@ -138,12 +151,9 @@ export default function WeddingServices() {
           {catsState === 'error' && (
             <div className="wedding-card text-red-300">{t.catsError}</div>
           )}
-          {catsState === 'ready' && cats.length === 0 && (
-            <div className="wedding-card text-neutral-400">{t.noCats}</div>
-          )}
-          {catsState === 'ready' && cats.length > 0 && (
+          {catsState === 'ready' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {cats.map(c => (
+              {displayCats.map(c => (
                 <button
                   key={c.id}
                   type="button"
@@ -155,6 +165,15 @@ export default function WeddingServices() {
                 </button>
               ))}
             </div>
+          )}
+          {catsState === 'ready' && usingDefaultCategories && (
+            <p className="mt-4 text-sm text-neutral-400">
+              {isAr
+                ? 'نعرض الفئات الافتراضية مؤقتاً إلى حين إضافة الفئات الفعلية من لوحة الإدارة.'
+                : isFr
+                  ? 'Les catégories par défaut sont affichées en attendant leur configuration dans le panneau d’administration.'
+                  : 'Default categories are shown until real categories are configured in the admin panel.'}
+            </p>
           )}
         </section>
 
@@ -170,7 +189,7 @@ export default function WeddingServices() {
               className="bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-neutral-100 focus:border-amber-500 focus:outline-none"
             >
               <option value="">{t.allCategories}</option>
-              {cats.map(c => (
+              {displayCats.map(c => (
                 <option key={c.id} value={c.id}>
                   {catName(c)}
                 </option>
