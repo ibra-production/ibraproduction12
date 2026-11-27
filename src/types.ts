@@ -391,3 +391,101 @@ export interface ClientUserSession {
   eventId: string;
   loggedAt: string;
 }
+
+export interface WeddingCategory {
+  id: string;
+  nameAr: string;
+  nameFr: string;
+  nameEn: string;
+  slug: string;
+  order: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WeddingProvider {
+  id: string;
+  businessName: string;
+  profileImage?: string;
+  description?: string;
+  wilaya: string;
+  commune: string;
+  phone: string;
+  whatsapp?: string;
+  categoryId: string;
+  priceDZD: number;
+  ownerUid?: string;
+  portfolioImages: string[];
+  videos: string[];
+  ratingAvg: number;
+  ratingCount: number;
+  isActive: boolean;
+  isVerified: boolean;
+  conditions?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WeddingBudget {
+  id: string;
+  userId: string;
+  wilaya: string;
+  commune: string;
+  date: string;
+  totalBudgetDZD: number;
+  selectedCategoryIds: string[];
+  selectedProviderIds?: string[];
+  recommendationLevel?: 'economy' | 'balanced' | 'vip';
+  calculatedTotalDZD?: number;
+  remainingBudgetDZD?: number;
+  createdAt?: string;
+}
+
+export interface WeddingProviderReservation {
+  id: string;
+  eventId: string;
+  providerId: string;
+  categoryId: string;
+  start: string;
+  end: string;
+  status: 'hold' | 'confirmed' | 'cancelled';
+  holdExpiresAt?: string;
+  idempotencyKey: string;
+  statusHistory: { status: string; at: string; by: string }[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WeddingEvent {
+  id: string;
+  userId: string;
+  wilaya: string;
+  commune: string;
+  date: string;
+  totalBudgetDZD: number;
+  status: 'draft' | 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  reservationIds: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface WeddingPayment {
+  id: string;
+  eventId: string;
+  reservationId?: string;
+  amountDZD: number;
+  type: 'deposit' | 'final' | 'refund';
+  status: 'pending' | 'confirmed' | 'failed';
+  transactionKey: string;
+  createdAt?: string;
+}
+
+export interface WeddingReview {
+  id: string;
+  providerId: string;
+  userId: string;
+  rating: number;
+  comment?: string;
+  createdAt?: string;
+}

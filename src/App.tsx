@@ -21,6 +21,8 @@ import { WhatsAppFloat } from './components/WhatsAppFloat';
 import { BookingModal } from './components/BookingModal';
 import { AdminLogin } from './components/AdminLogin';
 import { AdminDashboard } from './components/AdminDashboard';
+import WeddingDashboard from './components/wedding/WeddingDashboard';
+import WeddingRouter from './components/wedding/WeddingRouter';
 import { AvailabilityChecker } from './components/AvailabilityChecker';
 import { PackageCustomizer } from './components/PackageCustomizer';
 import { ClientExperience } from './components/ClientExperience';
@@ -121,6 +123,11 @@ function MainContent() {
     setSelectedService(null);
     setBookingModalOpen(true);
   };
+
+  // DEDICATED WEDDING ROUTE
+  if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/wedding')) {
+    return <WeddingRouter />;
+  }
 
   // DEDICATED ADMIN ROUTE (Only accessible via https://ibraprod.online/admin)
   if (isAdminRoute) {

@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import { TeamManagement } from './TeamManagement';
 import { BookingWorkflowPanel } from './BookingWorkflowPanel';
 import { ProFeaturesCenter } from './ProFeaturesCenter';
-import { OperationsCenter } from './OperationsCenter';
+import WeddingAdminSection from './wedding/WeddingAdminSection';import { OperationsCenter } from './OperationsCenter';
 import { SiteMediaManager } from './SiteMediaManager';
 import { uploadImageToIbraR2 } from '../r2Upload';
 import {
@@ -40,7 +40,8 @@ import {
   FileImage,
   FileVideo,
   Users,
-  Film
+  Film,
+  Heart
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -831,6 +832,11 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
               id: 'logs',
               label: 'سجل العمليات',
               icon: <History className="w-4 h-4" />
+            },
+            {
+              id: 'wedding',
+              label: 'إدارة الأعراس',
+              icon: <Heart className="w-4 h-4" />
             }
           ].map(tab => (
             <button
@@ -1297,6 +1303,7 @@ const [videoModal, setVideoModal] = useState<any | null>(null);
             </div>
           )}
 
+          {activeTab === 'wedding' && <WeddingAdminSection />}
           {activeTab === 'services' && (
             <div className="space-y-6">
 

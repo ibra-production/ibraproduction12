@@ -14,44 +14,44 @@ service cloud.firestore {
     // Public website content: anyone can read, only the owner can modify.
     match /siteSettings/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /services/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /packages/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /portfolio/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /videos/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /testimonials/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /offers/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     // Team profiles are public to display on the website,
     // but only the owner can create/change/delete them.
     match /teamMembers/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     // Bookings collection: two-way synchronization between website and native Android app.
@@ -83,7 +83,7 @@ service cloud.firestore {
     // Only the admin can create/update/delete portal snapshots.
     match /clientPortals/{portalCode} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     // Internal workflow data is admin-only.
@@ -133,7 +133,36 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Everything else is denied by default.
+    // Wedding management (Phase 4). Public reads are restricted to active/verified records.
+    match /weddingCategories/{categoryId} {
+      allow read: if resource.data.isActive == true;
+      allow write: if false;
+    }
+
+    match /weddingProviders/{providerId} {
+      allow read: if (resource.data.isActive == true && resource.data.isVerified == true)
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create, delete: if false;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['priceDZD', 'isVerified', 'isActive', 'ratingAvg', 'ratingCount', 'ownerUid']);
+    }
+
+    match /weddingBudgets/{budgetId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /weddingProviderApplications/{applicationId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
