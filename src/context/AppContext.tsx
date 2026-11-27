@@ -2074,7 +2074,7 @@ export const AppProvider: React.FC<{
 
   useEffect(() => {
     // Only subscribe to bookings in Firestore if admin is authenticated
-    if (!currentUser && !auth.currentUser) {
+    if (!currentUser) {
       return;
     }
 
