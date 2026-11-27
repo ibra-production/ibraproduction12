@@ -783,12 +783,8 @@ export const AppProvider: React.FC<{
           setSettings((prev) => ({
             ...prev,
             ...data,
-            heroVideoUrl: (data.heroVideoUrl && typeof data.heroVideoUrl === 'string' && data.heroVideoUrl.trim() !== '')
-              ? data.heroVideoUrl.trim()
-              : prev.heroVideoUrl,
-            heroVideoPoster: (data.heroVideoPoster && typeof data.heroVideoPoster === 'string' && data.heroVideoPoster.trim() !== '')
-              ? data.heroVideoPoster.trim()
-              : prev.heroVideoPoster,
+            heroVideoUrl: typeof data.heroVideoUrl === 'string' ? data.heroVideoUrl.trim() : prev.heroVideoUrl,
+            heroVideoPoster: typeof data.heroVideoPoster === 'string' ? data.heroVideoPoster.trim() : prev.heroVideoPoster,
           }));
 
           console.log(

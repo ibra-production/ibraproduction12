@@ -46,15 +46,21 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
     },
   ];
 
+  const hasMediaItems = Array.isArray(settings.heroMediaItems) && settings.heroMediaItems.length > 0;
+
   const activeHeroVideo = React.useMemo(() => {
-    if (Array.isArray(settings.heroMediaItems) && settings.heroMediaItems.length > 0) {
+    if (hasMediaItems) {
       return settings.heroMediaItems.find(m => m.type === 'video' && m.isActive !== false);
     }
     return null;
   }, [settings.heroMediaItems]);
 
-  const activeVideoUrl = activeHeroVideo ? activeHeroVideo.url : (settings.heroVideoUrl || '');
-  const activeVideoPoster = activeHeroVideo?.posterUrl || settings.heroVideoPoster;
+  const activeVideoUrl = hasMediaItems
+    ? (activeHeroVideo ? activeHeroVideo.url : '')
+    : (settings.heroVideoUrl || '');
+  const activeVideoPoster = hasMediaItems
+    ? (activeHeroVideo?.posterUrl || '')
+    : (settings.heroVideoPoster || '');
 
   // Keep useVideo in sync whenever settings are updated in Firestore or Admin
   useEffect(() => {
@@ -67,19 +73,17 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
       const hasActiveVideo = Boolean(activeVideoUrl && activeVideoUrl.trim() !== '');
       setUseVideo(settings.enableHeroVideo !== false && hasActiveVideo);
     }
-  }, [settings.activeHeroMediaType, settings.enableHeroVideo, activeVideoUrl]);
+  }, [settings.activeHeroMediaType, settings.enableHeroVideo, activeVideoUrl, hasMediaItems]);
 
-  // Derive slides from active heroMediaItems with fallback to heroSlides and defaultSlides
+  // Derive slides from active heroMediaItems only when present; otherwise fall back to legacy heroSlides/defaults
   const slides = React.useMemo(() => {
-    if (Array.isArray(settings.heroMediaItems) && settings.heroMediaItems.length > 0) {
+    if (hasMediaItems) {
       const activeImages = settings.heroMediaItems.filter(m => m.type === 'image' && m.isActive !== false);
-      if (activeImages.length > 0) {
-        return activeImages.map(img => ({
-          id: img.id,
-          image: img.url.trim(),
-          label: ar ? (img.titleAr || 'Ibra Production') : fr ? (img.titleFr || 'Ibra Production') : (img.titleEn || 'Ibra Production')
-        }));
-      }
+      return activeImages.map(img => ({
+        id: img.id,
+        image: img.url.trim(),
+        label: ar ? (img.titleAr || 'Ibra Production') : fr ? (img.titleFr || 'Ibra Production') : (img.titleEn || 'Ibra Production')
+      }));
     }
     if (Array.isArray(settings.heroSlides) && settings.heroSlides.length > 0) {
       return settings.heroSlides
@@ -91,7 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
         }));
     }
     return defaultSlides;
-  }, [settings.heroMediaItems, settings.heroSlides, ar, fr]);
+  }, [settings.heroMediaItems, settings.heroSlides, ar, fr, hasMediaItems]);
 
   const activeSlideList = slides.length > 0 ? slides : defaultSlides;
 

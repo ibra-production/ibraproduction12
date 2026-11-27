@@ -166,9 +166,9 @@ export const SiteMediaManager: React.FC = () => {
     updateSettings({
       ...settings,
       heroMediaItems: updatedItems,
-      heroSlides: updatedSlides.length > 0 ? updatedSlides : settings.heroSlides,
-      heroVideoUrl: activeVideo ? activeVideo.url : (updatedItems.find(m => m.type === 'video')?.url || ''),
-      heroVideoPoster: activeVideo?.posterUrl || settings.heroVideoPoster,
+      heroSlides: updatedSlides,
+      heroVideoUrl: activeVideo ? activeVideo.url : '',
+      heroVideoPoster: activeVideo ? activeVideo.posterUrl : '',
       enableHeroVideo: Boolean(activeVideo),
       ...additionalSettings
     });
