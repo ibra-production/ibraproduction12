@@ -41,7 +41,11 @@ export default function WeddingServices() {
         setCatsState('ready');
       })
       .catch(() => {
-        if (alive) setCatsState('error');
+        if (!alive) return;
+        // Keep the public catalog usable if Firestore category reads are denied
+        // or temporarily unavailable; DEFAULT_CATEGORIES are display-only.
+        setCats([]);
+        setCatsState('ready');
       });
     setProvState('loading');
     listProviders({ activeOnly: true, verifiedOnly: true })
