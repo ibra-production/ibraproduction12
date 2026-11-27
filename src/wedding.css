@@ -1,3 +1,38 @@
 .wedding-scope { color: #e5e5e5; }
-.wedding-card { background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 1rem; }
-.wedding-gold { color: #d4af37; }
+
+.wedding-shell {
+  background:
+    radial-gradient(1200px 600px at 100% 0%, rgba(182, 159, 92, 0.08), transparent 60%),
+    var(--ibra-bg, #0a0a0a);
+}
+
+.wedding-card {
+  background: var(--ibra-surface, #111827);
+  border: 1px solid var(--ibra-border, #1f2937);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+a.wedding-card:hover {
+  border-color: var(--ibra-border-hover, rgba(182, 159, 92, 0.5));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -18px rgba(182, 159, 92, 0.55);
+}
+
+.wedding-cat-card {
+  background: var(--ibra-surface, #111827);
+  border: 1px solid var(--ibra-border, #1f2937);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wedding-cat-card:hover {
+  border-color: var(--ibra-border-hover, rgba(182, 159, 92, 0.5));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -18px rgba(182, 159, 92, 0.55);
+}
+
+.wedding-gold { color: var(--ibra-gold, #d4af37); }

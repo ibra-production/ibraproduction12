@@ -43,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenBarcodeScan
     { href: '#packages', label: language === 'ar' ? 'الباقات' : language === 'fr' ? 'Packs' : 'Packages' },
     { href: '#testimonials', label: language === 'ar' ? 'آراء العملاء' : language === 'fr' ? 'Avis' : 'Reviews' },
     { href: '#contact', label: language === 'ar' ? 'تواصل معنا' : language === 'fr' ? 'Contact' : 'Contact' },
+    { href: '/wedding/services', label: language === 'ar' ? 'منصة تنظيم الأعراس' : language === 'fr' ? 'Plateforme Mariage' : 'Wedding Platform' },
   ];
 
   return (

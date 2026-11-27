@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import {
   Lock,
-  Phone,
+  Mail,
   KeyRound,
   Eye,
   EyeOff,
@@ -29,9 +29,9 @@ const MAX_ATTEMPTS = 3;
 const LOCKOUT_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLoginSuccess }) => {
-  const { adminLoginWithPhone, authError, clearAuthError } = useApp();
+  const { login, authError, clearAuthError } = useApp();
   
-  const [phone, setPhone] = useState('0558948485');
+  const [email, setEmail] = useState('admin@ibraprod.online');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,7 +117,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
     e.preventDefault();
     if (isLocked) return;
 
-    if (!phone.trim() || !password) {
+    if (!email.trim() || !password) {
       return;
     }
 
@@ -125,7 +125,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
     setIsSubmitting(true);
 
     try {
-      const success = await adminLoginWithPhone(phone, password);
+      const success = await login(email, password);
       if (success) {
         // Reset attempts upon success
         setFailedAttempts(0);
@@ -333,39 +333,38 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
 
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Phone Input */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold text-neutral-300 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-amber-400" />
-                        <span>رقم هاتف المالك المعتمد</span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setPhone('0558948485')}
-                        className="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
-                      >
-                        رقم المالك الافتراضي
-                      </button>
-                    </div>
+                {/* Email Input */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-neutral-300 flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-amber-400" />
+                      <span>بريد المالك الإلكتروني المعتمد</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setEmail('admin@ibraprod.online')}
+                      className="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                    >
+                      البريد الإلكتروني الافتراضي
+                    </button>
+                  </div>
 
-                    <div className="relative">
-                      <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-neutral-500">
-                        <span className="text-xs font-mono font-bold text-amber-400/90 pl-1 border-l border-neutral-800 ml-1">
-                          +213
-                        </span>
-                      </div>
-                      <input
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="0558948485"
-                        className="w-full bg-[#050508] border border-neutral-800 focus:border-amber-500 rounded-xl py-3 pr-16 pl-4 text-sm text-white font-mono placeholder-neutral-600 outline-none transition-all shadow-inner"
-                        dir="ltr"
-                      />
+                  <div className="relative">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@ibraprod.online"
+                      className="w-full bg-[#050508] border border-neutral-800 focus:border-amber-500 rounded-xl py-3 pl-10 text-sm text-white font-mono placeholder-neutral-600 outline-none transition-all shadow-inner"
+                      dir="ltr"
+                      autoComplete="email"
+                    />
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-500">
+                      <Lock className="w-4 h-4 text-neutral-500" />
                     </div>
                   </div>
+                </div>
 
                   {/* Password Input */}
                   <div>
@@ -411,7 +410,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ isOpen, onClose, onLogin
                   {/* Security Policy Note */}
                   <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 text-[11px] text-neutral-400 leading-normal">
                     <span className="font-bold text-amber-300">سياسة أمان الدخول: </span>
-                    يُسمح بـ 3 محاولات دخول فقط. عند إدخال بيانات خاطئة 3 مرات متتالية يتم تشفير القفل تلقائياً لـ 24 ساعة.
+                    يُسمح بـ 3 محاولات دخول فقط. عند إدخال بريد إلكتروني أو كلمة سر خاطئة 3 مرات متتالية يتم تشفير القفل تلقائياً لـ 24 ساعة.
                   </div>
 
                   {/* Submit Button */}

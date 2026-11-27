@@ -647,7 +647,7 @@ export const AppProvider: React.FC<{
         code.includes("invalid-credential") ||
         code.includes("invalid-login-credentials")
       ) {
-        msg = "رقم الهاتف أو كلمة المرور غير صحيحة. يرجى التأكد من بيانات حساب الإدارة في Firebase Auth.";
+        msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى التأكد من بيانات حساب الإدارة في Firebase Auth.";
       } else if (code.includes("too-many-requests")) {
         msg = "تم حظر المحاولات مؤقتاً لتكرار المحاولات الخاطئة. يرجى الانتظار والمحاولة مجدداً.";
       } else if (code.includes("network-request-failed")) {
