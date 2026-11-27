@@ -6,9 +6,15 @@ const CAT = 'weddingCategories';
 const PROV = 'weddingProviders';
 
 export async function listCategories(activeOnly = false) {
-  const q = activeOnly ? query(collection(db, CAT), where('isActive', '==', true), orderBy('order')) : query(collection(db, CAT), orderBy('order'));
+  // Keep the public active-category query single-field to avoid requiring a
+  // composite Firestore index for isActive + order.
+  const q = activeOnly
+    ? query(collection(db, CAT), where('isActive', '==', true))
+    : query(collection(db, CAT));
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() } as WeddingCategory));
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() } as WeddingCategory))
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 }
 
 export async function createCategory(data: Omit<WeddingCategory, 'id'>) {
