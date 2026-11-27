@@ -20,8 +20,6 @@ export default function WeddingServices() {
   const { language } = useApp();
   const isAr = language === 'ar';
   const isFr = language === 'fr';
-  const displayCats = cats.length > 0 ? cats : DEFAULT_CATEGORIES;
-  const usingDefaultCategories = cats.length === 0;
 
   const [cats, setCats] = useState<WeddingCategory[]>([]);
   const [providers, setProviders] = useState<WeddingProvider[]>([]);
@@ -30,6 +28,8 @@ export default function WeddingServices() {
   const [catFilter, setCatFilter] = useState('');
   const [wilaya, setWilaya] = useState('');
   const providersRef = useRef<HTMLDivElement | null>(null);
+  const displayCats = cats.length > 0 ? cats : DEFAULT_CATEGORIES;
+  const usingDefaultCategories = cats.length === 0;
 
   useEffect(() => {
     let alive = true;
