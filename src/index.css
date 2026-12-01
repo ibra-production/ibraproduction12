@@ -438,6 +438,18 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 28%, rgba(212, 175, 55, 0.12), transparent 55%),
+    linear-gradient(135deg, #1a1016 0%, #0d0a0c 55%, #080608 100%);
+}
+.ibra-hero-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.85) contrast(1.03) brightness(0.7);
 }
 .ibra-hero-slide {
   position: absolute;

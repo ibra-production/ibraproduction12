@@ -136,6 +136,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
   return (
     <section id="home" className="ibra-hero" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
       <div className="ibra-hero-media">
+        <img className="ibra-hero-fallback" src="/img1.jpg" alt="" aria-hidden="true" />
         {useVideo && activeVideoUrl && activeVideoUrl.trim() !== '' ? (
           <video
             ref={videoRef}
@@ -154,6 +155,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
                 key={slide.image + i}
                 src={slide.image.trim()}
                 alt={slide.label}
+                onLoad={(e) => { if (e.currentTarget.naturalWidth < 400) e.currentTarget.style.display = 'none'; }}
+                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                 className={`ibra-hero-slide ${i === index ? 'is-active' : ''}`}
               />
             ) : null
